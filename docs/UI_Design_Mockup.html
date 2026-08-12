@@ -25,8 +25,6 @@
   --ink-soft:#5C4A4A;
   --gray-label:#9A8B87;
   --line:#F0E2DC;
-  --green:#2E9E5B;
-  --green-soft:#E4F4EA;
   --charcoal:#2A2222;
   --r-lg:28px;
   --r-md:20px;
@@ -115,29 +113,39 @@ body{
 .hero-wave{
   position:absolute;left:0;right:0;top:34%;width:100%;height:auto;z-index:0;pointer-events:none;opacity:.6;
 }
-.hero-stage{position:relative;z-index:2;max-width:1180px;margin:0 auto;width:100%;}
+/* dashes drift gently along the wavy line, like flow in a vein */
+.hero-wave .flow{animation:dashDrift 1.8s linear infinite;}
+@keyframes dashDrift{to{stroke-dashoffset:-10;}} /* -10 = one full dash period (1 9) for a seamless loop */
+.hero-stage{
+  position:relative;z-index:2;max-width:1180px;margin:0 auto;width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(210px,24vw,300px);
+  align-items:center;
+}
 
 .hero-display{
+  grid-column:1;grid-row:1;min-width:0;
   font-family:var(--display);
   font-weight:800;
-  font-size:clamp(52px,10.2vw,138px);
+  font-size:clamp(52px,8.4vw,116px);
   line-height:.98;
   letter-spacing:-.015em;
   color:var(--red-deep);
   text-align:center;
+  padding:0 8px;
   position:relative;z-index:2;
 }
 .hero-display .accent{color:var(--red);}
 .hero-display .l2{display:block;}
 .hero-display .amber{color:var(--amber);}
 
-/* the big glossy droplet, overlapping text mid-composition */
+/* the big glossy droplet — own grid column, grazing the headline's edge */
 .droplet-wrap{
-  position:absolute;
-  right:clamp(0px,6vw,90px);
-  top:50%;
-  transform:translateY(-54%);
-  width:clamp(180px,23vw,300px);
+  grid-column:2;grid-row:1 / span 2;
+  align-self:center;justify-self:start;
+  position:relative;
+  width:100%;max-width:300px;
+  margin-left:calc(-1 * clamp(28px,4vw,64px)); /* partial overlap onto text column edge only */
   z-index:3;
   filter:drop-shadow(0 26px 40px rgba(142,20,20,.35));
 }
@@ -184,9 +192,10 @@ body{
 .plus-x::after{width:9px;height:100%;}
 .plus-x.rose::before,.plus-x.rose::after{background:#E4A7A7;}
 
-/* left mini copy block */
+/* left mini copy block — in flow, on its own row below the headline */
 .hero-left{
-  position:absolute;left:0;bottom:6%;max-width:250px;z-index:4;
+  grid-column:1;grid-row:2;justify-self:start;
+  max-width:270px;margin-top:clamp(22px,3vw,42px);z-index:4;
 }
 .hero-left h3{
   font-family:var(--display);font-weight:700;font-size:19px;color:var(--red-deep);
@@ -197,7 +206,7 @@ body{
 
 /* scalloped "Donate now" sticker */
 .sticker{
-  position:absolute;right:clamp(-6px,1vw,26px);top:-2%;
+  position:absolute;right:clamp(12px,2.5vw,36px);top:-10px;
   width:clamp(112px,12vw,152px);aspect-ratio:1;z-index:5;
   transform:rotate(9deg);
   cursor:pointer;
@@ -214,6 +223,7 @@ body{
 
 /* glaze-style tilted capsule chips */
 .hero-chips{
+  grid-column:1 / -1;grid-row:3;
   position:relative;z-index:4;
   display:flex;gap:clamp(10px,2vw,22px);flex-wrap:wrap;
   justify-content:center;
@@ -241,13 +251,21 @@ body{
   overflow:hidden;position:relative;
 }
 .ekg-band svg{display:block;width:100%;height:64px;}
-.ekg-path{
-  stroke:var(--red);stroke-width:2.5;fill:none;
-  stroke-linecap:round;stroke-linejoin:round;
+.ekg-base,.ekg-pulse{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+/* faint resting trace, draws itself in on scroll */
+.ekg-base{
+  stroke:var(--red);opacity:.25;stroke-width:2.5;
   stroke-dasharray:1;stroke-dashoffset:1;
 }
-.ekg-band.visible .ekg-path{animation:drawEkg 2.6s ease-out forwards;}
+.ekg-band.visible .ekg-base{animation:drawEkg 2.6s ease-out forwards;}
 @keyframes drawEkg{to{stroke-dashoffset:0;}}
+/* bright pulse segment sweeping the trace on a loop — live monitor feel */
+.ekg-pulse{
+  stroke:var(--red);stroke-width:3.25;opacity:0;
+  stroke-dasharray:.085 .915;stroke-dashoffset:1;
+}
+.ekg-band.visible .ekg-pulse{opacity:1;animation:ekgSweep 2.5s linear infinite;}
+@keyframes ekgSweep{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
 
 /* giant tilted decorative word */
 .giant-word-band{
@@ -331,6 +349,8 @@ body{
   transition:transform .18s cubic-bezier(.34,1.56,.64,1);
 }
 .type-tile:hover{transform:translateY(-4px) scale(1.04);}
+/* small red droplet glyph anchoring each tile to the brand */
+.type-tile .tile-drop{position:absolute;right:8px;bottom:7px;width:10px;height:12px;pointer-events:none;}
 .type-tile .ribbon{
   position:absolute;top:-9px;left:50%;translate:-50% 0;
   background:var(--red);color:#fff;font-family:var(--body);font-weight:800;
@@ -401,18 +421,31 @@ body{
   display:flex;align-items:center;gap:14px;border:1.5px solid;
 }
 .elig:last-child{margin-bottom:0;}
-.elig.ok{background:var(--green-soft);border-color:#C4E6D0;}
 .elig .elig-ic{
-  width:44px;height:44px;border-radius:14px;flex:none;
+  width:46px;height:46px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
-  font-size:20px;font-weight:800;
+  position:relative;background:#fff;
 }
-.elig.ok .elig-ic{background:var(--green);color:#fff;}
+.elig .elig-ic svg{width:18px;height:22px;display:block;}
 .elig .elig-t{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.03em;}
-.elig.ok .elig-t{color:#19713C;}
 .elig .elig-s{font-size:13px;font-weight:600;color:var(--ink-soft);}
+/* ELIGIBLE — glossy brand droplet in a heartbeat ring, deep red on rose-cream */
+.elig.ok{background:var(--rose-soft);border-color:var(--rose);}
+.elig.ok .elig-ic{border:2px solid var(--rose);}
+.elig.ok .elig-t{color:var(--red-deep);}
+.elig-pulse{
+  position:absolute;inset:-3px;border-radius:50%;
+  border:2.5px solid rgba(196,30,47,.55);opacity:0;
+  animation:eligBeat 1.8s cubic-bezier(.2,.6,.35,1) infinite;
+}
+@keyframes eligBeat{
+  0%  {transform:scale(.82);opacity:.75;}
+  70% {opacity:.12;}
+  100%{transform:scale(1.45);opacity:0;}
+}
+/* RESTING — droplet "refills" to the % of the 90-day rest period elapsed */
 .elig.rest{background:#FFF9F3;border-color:#F1DFC6;}
-.elig.rest .elig-ic{background:var(--amber);color:#fff;}
+.elig.rest .elig-ic{border:2px solid #F1DFC6;}
 .elig.rest .elig-t{color:#96650F;}
 .rest-track{height:8px;border-radius:8px;background:#F0E4D2;margin-top:9px;overflow:hidden;max-width:280px;}
 .rest-fill{height:100%;width:62%;border-radius:8px;background:linear-gradient(90deg,var(--amber),#D98A1E);}
@@ -519,16 +552,20 @@ body{
   .spec{grid-column:span 12;}
   .spec.span4{grid-column:span 6;}
   .spec.span8{grid-column:span 12;}
-  .hero-left{position:static;max-width:440px;margin:26px auto 0;text-align:center;}
+  .hero-stage{grid-template-columns:minmax(0,1fr);}
+  .hero-display{grid-row:1;padding:0;}
+  .droplet-wrap{
+    grid-column:1;grid-row:2;justify-self:center;align-self:auto;
+    margin:18px auto 0;width:clamp(170px,32vw,240px);
+  }
+  .hero-left{grid-column:1;grid-row:3;justify-self:center;max-width:440px;margin:26px auto 0;text-align:center;}
   .hero-left .mini-rule{margin-left:auto;margin-right:auto;}
+  .hero-chips{grid-row:4;}
 }
 @media (max-width:860px){
-  .droplet-wrap{
-    position:relative;right:auto;top:auto;transform:none;margin:14px auto 0;
-    width:clamp(160px,38vw,220px);
-  }
+  .droplet-wrap{width:clamp(160px,38vw,220px);}
   .hero{min-height:0;}
-  .sticker{top:auto;bottom:auto;right:4px;top:2px;}
+  .sticker{top:2px;right:4px;}
 }
 @media (max-width:720px){
   .nav-links{display:none;}
@@ -556,7 +593,8 @@ body{
     scroll-behavior:auto !important;
   }
   .reveal{opacity:1;transform:none;}
-  .ekg-path{stroke-dashoffset:0;}
+  .ekg-base{stroke-dashoffset:0;opacity:.45;}
+  .ekg-pulse{display:none;}
 }
 </style>
 </head>
@@ -577,6 +615,8 @@ body{
     </radialGradient>
     <!-- shared teardrop geometry, viewBox 0 0 200 240 -->
     <path id="teardrop" d="M100 6 C114 44 178 106 178 158 A78 78 0 1 1 22 158 C22 106 86 44 100 6 Z"/>
+    <!-- clips a droplet to its bottom 62% — "refilling" rest-period meter -->
+    <clipPath id="refill62"><rect x="0" y="91" width="200" height="149"/></clipPath>
   </defs>
 </svg>
 
@@ -603,7 +643,7 @@ body{
 
     <!-- wavy line flowing behind the composition -->
     <svg class="hero-wave" viewBox="0 0 1440 320" fill="none" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M-20 210 C 180 90, 340 300, 560 190 S 900 60, 1120 200 S 1380 290, 1480 150"
+      <path class="flow" d="M-20 210 C 180 90, 340 300, 560 190 S 900 60, 1120 200 S 1380 290, 1480 150"
             stroke="#C41E2F" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 9" opacity=".55"/>
       <path d="M-20 240 C 200 140, 380 320, 620 220 S 980 100, 1220 230 S 1420 300, 1480 200"
             stroke="#E8A33D" stroke-width="2" stroke-linecap="round" opacity=".35"/>
@@ -690,7 +730,9 @@ body{
   <!-- ═══════════════ EKG DIVIDER ═══════════════ -->
   <div class="ekg-band" aria-hidden="true">
     <svg viewBox="0 0 1440 64" preserveAspectRatio="none">
-      <path class="ekg-path" pathLength="1"
+      <path class="ekg-base" pathLength="1"
+        d="M0 32 H430 L470 32 L492 10 L516 54 L536 4 L556 58 L578 20 L596 32 H700 L740 32 L762 12 L786 52 L806 8 L826 56 L848 22 L866 32 H1440"/>
+      <path class="ekg-pulse" pathLength="1"
         d="M0 32 H430 L470 32 L492 10 L516 54 L536 4 L556 58 L578 20 L596 32 H700 L740 32 L762 12 L786 52 L806 8 L826 56 L848 22 L866 32 H1440"/>
     </svg>
   </div>
@@ -744,14 +786,14 @@ body{
       <div class="spec span8 reveal">
         <div class="spec-label">Blood-type chips · solid + urgent ribbon + outline</div>
         <div class="type-grid">
-          <div class="type-tile">A+</div>
-          <div class="type-tile">A−</div>
-          <div class="type-tile">B+</div>
-          <div class="type-tile">B−</div>
-          <div class="type-tile">AB+</div>
-          <div class="type-tile">AB−</div>
-          <div class="type-tile"><span class="ribbon">URGENT</span>O+</div>
-          <div class="type-tile"><span class="ribbon">URGENT</span>O−</div>
+          <div class="type-tile">A+<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile">A−<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile">B+<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile">B−<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile">AB+<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile">AB−<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile"><span class="ribbon">URGENT</span>O+<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
+          <div class="type-tile"><span class="ribbon">URGENT</span>O−<svg class="tile-drop" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg></div>
         </div>
         <div class="type-row-mini">
           <div class="type-tile outline">A+</div>
@@ -821,14 +863,26 @@ body{
       <div class="spec reveal">
         <div class="spec-label">Eligibility states · 90-day rest rule</div>
         <div class="elig ok">
-          <div class="elig-ic">✓</div>
+          <div class="elig-ic">
+            <span class="elig-pulse"></span>
+            <svg viewBox="0 0 200 240" aria-hidden="true">
+              <use href="#teardrop" fill="url(#dropGrad)"/>
+              <ellipse cx="64" cy="112" rx="14" ry="32" fill="#fff" opacity=".8" transform="rotate(-18 64 112)"/>
+            </svg>
+          </div>
           <div>
             <div class="elig-t">ELIGIBLE ✓</div>
             <div class="elig-s">Last donation over 90 days ago — you can pledge today.</div>
           </div>
         </div>
         <div class="elig rest">
-          <div class="elig-ic">⏳</div>
+          <div class="elig-ic">
+            <svg viewBox="0 0 200 240" aria-hidden="true">
+              <use href="#teardrop" fill="#F6E3C8"/>
+              <g clip-path="url(#refill62)"><use href="#teardrop" fill="url(#dropGrad)"/></g>
+              <use href="#teardrop" fill="none" stroke="#D98A1E" stroke-width="12"/>
+            </svg>
+          </div>
           <div style="flex:1;">
             <div class="elig-t">Resting until 02 Nov</div>
             <div class="elig-s">56 of 90 rest days complete</div>
