@@ -12,8 +12,9 @@
 
 ```
 lifelink/
-├── backend/    NestJS + Mongoose REST API  (deployed on Render)
-├── frontend/   Next.js 14 App Router UI    (deployed on Vercel)
+├── backend/    NestJS + Mongoose REST API  (deployed on Railway — backend/railway.json)
+├── frontend/   Next.js 14 App Router UI    (deployed on Cloudflare Workers via OpenNext —
+│               frontend/wrangler.jsonc, npm run deploy)
 └── docs/       SRS, effort estimation (UCP), design spec + UML, UI mockup,
                 testing report, technical debt plan, user manual, LaTeX sources
 ```

@@ -43,4 +43,4 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_API_URL: https://lifelink-api.onrender.com
+          NEXT_PUBLIC_API_URL: https://lifelink-api.up.railway.app
