@@ -1,0 +1,22 @@
+{
+  "name": "lifelink-frontend",
+  "version": "1.0.0",
+  "description": "LifeLink — Blood Donor Registry & Emergency Matching System (Next.js frontend)",
+  "author": "ISICHEI PHELIM CHIJIOKE (22424142)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "14.2.25",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "typescript": "^5.7.2"
+  }
+}

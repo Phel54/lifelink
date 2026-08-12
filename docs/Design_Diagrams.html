@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeLink — Design Diagrams</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#faf7f7;color:#1a1a1a}
+header{background:#8e1b1b;color:#fff;padding:24px 32px}
+header h1{margin:0;font-size:22px} header p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:24px}
+section{background:#fff;border:1px solid #e6dcdc;border-radius:10px;padding:18px 22px;margin-bottom:22px;overflow-x:auto}
+h2{font-size:16px;margin:0 0 12px;color:#8e1b1b}
+.mermaid{display:flex;justify-content:center}
+</style></head><body>
+<header><h1>LifeLink — Blood Donor Registry & Emergency Matching System</h1>
+<p>Design Specification v1.0 · rendered UML &amp; architecture diagrams · ISICHEI PHELIM CHIJIOKE (22424142)</p></header>
+<main><section><h2>1. Deployment view</h2><pre class="mermaid">flowchart LR
+    subgraph Client[&quot;User&#x27;s browser / phone&quot;]
+        B[Next.js UI]
+    end
+    subgraph Vercel[&quot;Vercel (free tier)&quot;]
+        FE[Next.js app&lt;br/&gt;SSR + static assets]
+    end
+    subgraph Render[&quot;Render (free tier)&quot;]
+        API[NestJS REST API&lt;br/&gt;JWT · RBAC · validation&lt;br/&gt;matching engine]
+    end
+    subgraph Atlas[&quot;MongoDB Atlas (free tier)&quot;]
+        DB[(MongoDB&lt;br/&gt;users · requests&lt;br/&gt;notifications · donations)]
+    end
+    B --&gt;|HTTPS| FE
+    B --&gt;|HTTPS JSON&lt;br/&gt;Authorization: Bearer JWT| API
+    API --&gt;|Mongoose ODM&lt;br/&gt;TLS| DB
+</pre></section>
+<section><h2>2. Component view (NestJS API)</h2><pre class="mermaid">flowchart TB
+    subgraph NestJS[&quot;NestJS API&quot;]
+        AUTH[AuthModule&lt;br/&gt;register · login · JWT strategy]
+        USERS[UsersModule&lt;br/&gt;donor &amp; hospital profiles · eligibility]
+        REQ[RequestsModule&lt;br/&gt;request lifecycle · state machine]
+        MATCH[MatchingModule&lt;br/&gt;compatibility matrix — pure functions]
+        NOTIF[NotificationsModule&lt;br/&gt;dispatch · respond&lt;br/&gt;«interface» NotificationChannel]
+        ADMIN[AdminModule&lt;br/&gt;verification · user mgmt · stats]
+        COMMON[Common&lt;br/&gt;guards · DTO validation pipes · filters]
+    end
+    AUTH --&gt; USERS
+    REQ --&gt; MATCH
+    REQ --&gt; NOTIF
+    ADMIN --&gt; USERS
+    ADMIN --&gt; REQ
+    COMMON -.applies to all.-&gt; AUTH &amp; USERS &amp; REQ &amp; NOTIF &amp; ADMIN
+    NOTIF --&gt;|today: InApp&lt;br/&gt;future: SMS · Email| CH[(channel impls)]
+</pre></section>
+<section><h2>3. Use-case diagram</h2><pre class="mermaid">flowchart LR
+    DONOR([Donor])
+    HOSP([Hospital])
+    ADMIN([Admin])
+    subgraph LifeLink
+        UC1(UC1 Register as donor)
+        UC2(UC2 Register hospital)
+        UC3(UC3 Log in / out)
+        UC4(UC4 Manage profile &amp; availability)
+        UC5(UC5 View donation history)
+        UC14(UC14 Deactivate account)
+        UC10(UC10 Respond to notification)
+        UC6(UC6 Create blood request)
+        UC7(UC7 Manage requests)
+        UC8(UC8 Fulfil request &amp; record donations)
+        UC9(UC9 Match &amp; notify donors)
+        UC11(UC11 Verify hospital)
+        UC12(UC12 Manage users)
+        UC13(UC13 View statistics)
+    end
+    DONOR --- UC1 &amp; UC3 &amp; UC4 &amp; UC5 &amp; UC10 &amp; UC14
+    HOSP --- UC2 &amp; UC3 &amp; UC6 &amp; UC7 &amp; UC8
+    ADMIN --- UC3 &amp; UC11 &amp; UC12 &amp; UC13
+    UC6 -.«include».-&gt; UC9
+    UC8 -.«include».-&gt; UC7
+</pre></section>
+<section><h2>4. Class / domain model</h2><pre class="mermaid">classDiagram
+    class User {
+        &lt;&lt;abstract&gt;&gt;
+        +ObjectId id
+        +string name
+        +string email  «unique»
+        +string passwordHash
+        +Role role
+        +string phone
+        +string region
+        +bool isActive
+        +Date createdAt
+    }
+    class Donor {
+        +BloodType bloodType
+        +bool available
+        +Date lastDonationDate
+        +isEligible() bool
+        +restingUntil() Date
+    }
+    class Hospital {
+        +string hospitalName
+        +VerificationStatus verification
+    }
+    class Admin
+    class BloodRequest {
+        +ObjectId hospitalId
+        +BloodType bloodTypeNeeded
+        +int units  1..20
+        +Urgency urgency
+        +string region
+        +Date neededBy
+        +string note
+        +RequestStatus status
+        +isExpired() bool
+    }
+    class Notification {
+        +ObjectId requestId
+        +ObjectId donorId
+        +NotificationStatus status
+        +Date createdAt
+        +Date respondedAt
+    }
+    class Donation {
+        +ObjectId requestId
+        +ObjectId donorId
+        +ObjectId hospitalId
+        +Date donatedOn
+    }
+    class MatchingService {
+        &lt;&lt;service&gt;&gt;
+        +compatibleDonorTypes(BloodType) BloodType[]
+        +findMatches(BloodRequest) Donor[]
+    }
+    User &lt;|-- Donor
+    User &lt;|-- Hospital
+    User &lt;|-- Admin
+    Hospital &quot;1&quot; --&gt; &quot;*&quot; BloodRequest : posts
+    BloodRequest &quot;1&quot; --&gt; &quot;*&quot; Notification : generates
+    Donor &quot;1&quot; --&gt; &quot;*&quot; Notification : receives
+    BloodRequest &quot;1&quot; --&gt; &quot;*&quot; Donation : fulfilled by
+    Donor &quot;1&quot; --&gt; &quot;*&quot; Donation : gives
+    MatchingService ..&gt; BloodRequest
+    MatchingService ..&gt; Donor
+</pre></section>
+<section><h2>5. Sequence: create request → match → notify</h2><pre class="mermaid">sequenceDiagram
+    actor H as Hospital staff
+    participant UI as Next.js UI
+    participant API as RequestsController
+    participant G as Guards (JWT+Role+Verified)
+    participant RS as RequestsService
+    participant MS as MatchingService
+    participant NS as NotificationsService
+    participant DB as MongoDB
+    H-&gt;&gt;UI: Fill request form (type, units, urgency, neededBy)
+    UI-&gt;&gt;API: POST /requests (Bearer JWT)
+    API-&gt;&gt;G: authenticate + authorise (HOSPITAL, verified)
+    G--&gt;&gt;API: ok
+    API-&gt;&gt;RS: create(dto)
+    RS-&gt;&gt;DB: insert BloodRequest(status=OPEN)
+    RS-&gt;&gt;MS: findMatches(request)
+    MS-&gt;&gt;DB: users.find(role=DONOR, bloodType ∈ compatibleDonorTypes,&lt;br/&gt;region=request.region, available, active, rest-period elapsed)
+    DB--&gt;&gt;MS: matching donors
+    MS--&gt;&gt;RS: donors[]
+    RS-&gt;&gt;NS: notifyAll(request, donors)
+    NS-&gt;&gt;DB: insert Notification(PENDING) per donor
+    RS--&gt;&gt;API: request + matchCount
+    API--&gt;&gt;UI: 201 {request, matchCount}
+    UI--&gt;&gt;H: &quot;Request posted — N compatible donors notified&quot;
+</pre></section>
+<section><h2>6. Sequence: donor pledge → contact reveal</h2><pre class="mermaid">sequenceDiagram
+    actor D as Donor
+    participant UI as Next.js UI
+    participant API as NotificationsController
+    participant NS as NotificationsService
+    participant DB as MongoDB
+    actor H as Hospital staff
+    D-&gt;&gt;UI: Open notifications
+    UI-&gt;&gt;API: GET /notifications/me
+    API--&gt;&gt;UI: pending requests (no patient data)
+    D-&gt;&gt;UI: Tap &quot;Pledge&quot;
+    UI-&gt;&gt;API: PATCH /notifications/:id/respond {action: PLEDGE}
+    API-&gt;&gt;NS: respond(donor, id, PLEDGE)
+    NS-&gt;&gt;DB: notification.status = PLEDGED&lt;br/&gt;request.status = PARTIALLY_PLEDGED
+    NS--&gt;&gt;API: ok
+    H-&gt;&gt;UI: View request detail
+    UI-&gt;&gt;API: GET /requests/:id
+    API--&gt;&gt;UI: pledges incl. donor name + phone (revealed only after pledge — NFR-S4)
+</pre></section>
+<section><h2>7. Sequence: fulfilment &amp; rest period</h2><pre class="mermaid">sequenceDiagram
+    actor H as Hospital staff
+    participant API as RequestsController
+    participant RS as RequestsService
+    participant DB as MongoDB
+    H-&gt;&gt;API: PATCH /requests/:id/fulfil {donatedDonorIds}
+    API-&gt;&gt;RS: fulfil(hospital, id, donorIds)
+    RS-&gt;&gt;DB: request.status = FULFILLED
+    RS-&gt;&gt;DB: insert Donation per donor
+    RS-&gt;&gt;DB: donor.lastDonationDate = today  (starts 90-day rest)
+    RS-&gt;&gt;DB: withdraw remaining PENDING notifications
+    RS--&gt;&gt;API: ok
+</pre></section>
+<section><h2>8. State machine: blood request lifecycle</h2><pre class="mermaid">stateDiagram-v2
+    [*] --&gt; OPEN : hospital posts request&lt;br/&gt;matching runs · donors notified
+    OPEN --&gt; PARTIALLY_PLEDGED : first pledge received
+    OPEN --&gt; CANCELLED : hospital cancels&lt;br/&gt;(pending notifications withdrawn)
+    PARTIALLY_PLEDGED --&gt; CANCELLED : hospital cancels
+    OPEN --&gt; EXPIRED : neededBy date passes
+    PARTIALLY_PLEDGED --&gt; EXPIRED : neededBy date passes
+    PARTIALLY_PLEDGED --&gt; FULFILLED : hospital records donations&lt;br/&gt;donors enter 90-day rest
+    FULFILLED --&gt; [*]
+    CANCELLED --&gt; [*]
+    EXPIRED --&gt; [*]
+</pre></section>
+<section><h2>9. Activity: hospital onboarding</h2><pre class="mermaid">flowchart TD
+    A[Hospital submits registration] --&gt; B[Account created: verification = PENDING]
+    B --&gt; C{Admin reviews}
+    C --&gt;|Approve| D[verification = APPROVED&lt;br/&gt;hospital may post requests]
+    C --&gt;|Reject| E[verification = REJECTED&lt;br/&gt;login allowed, posting blocked, reason shown]
+    D --&gt; F[Hospital posts first request]
+</pre></section>
+<section><h2>10. ER view (collections)</h2><pre class="mermaid">erDiagram
+    USERS ||--o{ REQUESTS : &quot;hospital posts&quot;
+    REQUESTS ||--o{ NOTIFICATIONS : generates
+    USERS ||--o{ NOTIFICATIONS : &quot;donor receives&quot;
+    REQUESTS ||--o{ DONATIONS : &quot;fulfilled by&quot;
+    USERS ||--o{ DONATIONS : &quot;donor gives&quot;
+</pre></section>
+</main>
+<script>mermaid.initialize({startOnLoad:true,theme:'neutral'});</script>
+</body></html>

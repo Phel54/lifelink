@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeLink — UI Design Mockup</title>
+<style>
+/* ============================================================
+   LIFELINK — Blood Donor Registry & Emergency Matching System
+   High-fidelity design mockup · single self-contained file
+   Display: Baloo 2 · Body: Nunito Sans (Google Fonts, fallbacks)
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap');
+
+:root{
+  --cream:#FAF6F1;
+  --white:#FFFFFF;
+  --red:#C41E2F;
+  --red-deep:#8E1414;
+  --red-darker:#6E0F0F;
+  --rose:#F3D9D9;
+  --rose-soft:#F8ECEA;
+  --amber:#E8A33D;
+  --ink:#241A1A;
+  --ink-soft:#5C4A4A;
+  --gray-label:#9A8B87;
+  --line:#F0E2DC;
+  --green:#2E9E5B;
+  --green-soft:#E4F4EA;
+  --charcoal:#2A2222;
+  --r-lg:28px;
+  --r-md:20px;
+  --r-sm:14px;
+  --shadow-soft:0 10px 30px rgba(142,20,20,.08);
+  --shadow-chunky:0 14px 34px rgba(142,20,20,.14);
+  --display:'Baloo 2', ui-rounded, 'Segoe UI Rounded', system-ui, sans-serif;
+  --body:'Nunito Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--body);
+  background:var(--red-deep);
+  background:linear-gradient(160deg,#9C1717 0%,#8E1414 55%,#7C1010 100%);
+  color:var(--ink);
+  padding:clamp(10px,1.8vw,22px);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+
+/* ===== The inset cream "card" page (coffeelo frame) ===== */
+.page{
+  background:var(--cream);
+  border-radius:clamp(18px,3vw,36px);
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  position:relative;
+}
+
+/* ============================= NAV ============================= */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:26px clamp(20px,4.5vw,58px) 14px;
+  position:relative;z-index:20;
+}
+.wordmark{
+  font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.5px;
+  color:var(--red-deep);text-decoration:none;display:flex;align-items:center;gap:7px;line-height:1;
+}
+.wordmark .dot-ic{width:16px;height:20px;display:inline-block;}
+.nav-links{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px);margin-left:auto;margin-right:clamp(14px,2.4vw,34px);}
+.nav-links a{
+  color:var(--ink);text-decoration:none;font-weight:700;font-size:15.5px;position:relative;
+  transition:color .2s ease;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;right:100%;bottom:-5px;height:3px;border-radius:3px;
+  background:var(--red);transition:right .25s cubic-bezier(.6,.1,.2,1.4);
+}
+.nav-links a:hover{color:var(--red);}
+.nav-links a:hover::after{right:0;}
+
+.btn{
+  font-family:var(--body);font-weight:800;border:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:999px;text-decoration:none;white-space:nowrap;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{
+  background:var(--red);color:#fff;
+  box-shadow:0 8px 20px rgba(196,30,47,.35);
+}
+.btn-primary:hover{background:#D22839;transform:scale(1.05);box-shadow:0 12px 26px rgba(196,30,47,.42);}
+.btn-md{padding:13px 26px;font-size:15.5px;}
+
+/* ============================ HERO ============================ */
+.hero{
+  position:relative;
+  padding:clamp(28px,4vw,48px) clamp(20px,4.5vw,58px) clamp(56px,7vw,100px);
+  min-height:min(88vh,860px);
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;
+}
+/* dotted texture, right side */
+.hero-dots{
+  position:absolute;top:0;right:0;bottom:0;width:46%;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(196,30,47,.16) 1.6px, transparent 1.7px);
+  background-size:20px 20px;
+  -webkit-mask-image:linear-gradient(to left, rgba(0,0,0,.9), transparent 85%);
+          mask-image:linear-gradient(to left, rgba(0,0,0,.9), transparent 85%);
+}
+/* wavy line behind composition */
+.hero-wave{
+  position:absolute;left:0;right:0;top:34%;width:100%;height:auto;z-index:0;pointer-events:none;opacity:.6;
+}
+.hero-stage{position:relative;z-index:2;max-width:1180px;margin:0 auto;width:100%;}
+
+.hero-display{
+  font-family:var(--display);
+  font-weight:800;
+  font-size:clamp(52px,10.2vw,138px);
+  line-height:.98;
+  letter-spacing:-.015em;
+  color:var(--red-deep);
+  text-align:center;
+  position:relative;z-index:2;
+}
+.hero-display .accent{color:var(--red);}
+.hero-display .l2{display:block;}
+.hero-display .amber{color:var(--amber);}
+
+/* the big glossy droplet, overlapping text mid-composition */
+.droplet-wrap{
+  position:absolute;
+  right:clamp(0px,6vw,90px);
+  top:50%;
+  transform:translateY(-54%);
+  width:clamp(180px,23vw,300px);
+  z-index:3;
+  filter:drop-shadow(0 26px 40px rgba(142,20,20,.35));
+}
+.droplet-bob{animation:heroBob 5.5s ease-in-out infinite alternate;}
+@keyframes heroBob{
+  from{transform:translateY(-10px) rotate(-2deg);}
+  to  {transform:translateY(12px) rotate(2deg);}
+}
+/* heartbeat pulse rings behind droplet */
+.pulse-ring{
+  position:absolute;left:50%;top:56%;
+  width:78%;aspect-ratio:1;border-radius:50%;
+  border:3px solid rgba(196,30,47,.55);
+  transform:translate(-50%,-50%) scale(.7);
+  opacity:0;z-index:-1;
+  animation:heartbeat 1.8s cubic-bezier(.2,.6,.35,1) infinite;
+}
+.pulse-ring.r2{animation-delay:.5s;border-color:rgba(232,163,61,.5);}
+@keyframes heartbeat{
+  0%  {transform:translate(-50%,-50%) scale(.68);opacity:.85;}
+  70% {opacity:.1;}
+  100%{transform:translate(-50%,-50%) scale(1.55);opacity:0;}
+}
+
+/* small floating debris: droplets, plus-crosses, cells */
+.floaty{position:absolute;z-index:1;pointer-events:none;}
+.float-anim{animation:floaty 6s ease-in-out infinite alternate;}
+@keyframes floaty{
+  from{transform:translateY(-9px) rotate(var(--rot,0deg));}
+  to  {transform:translateY(11px) rotate(calc(var(--rot,0deg) + 6deg));}
+}
+.mini-drop{width:30px;height:38px;}
+.cell{
+  width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 50% 44%, #F0B9B9 0 26%, #D96A6A 42%, #C24444 100%);
+  box-shadow:inset 0 -4px 8px rgba(120,10,10,.35), 0 6px 14px rgba(142,20,20,.2);
+}
+.plus-x{width:26px;height:26px;position:relative;}
+.plus-x::before,.plus-x::after{
+  content:'';position:absolute;background:var(--amber);border-radius:6px;
+  left:50%;top:50%;translate:-50% -50%;
+}
+.plus-x::before{width:100%;height:9px;}
+.plus-x::after{width:9px;height:100%;}
+.plus-x.rose::before,.plus-x.rose::after{background:#E4A7A7;}
+
+/* left mini copy block */
+.hero-left{
+  position:absolute;left:0;bottom:6%;max-width:250px;z-index:4;
+}
+.hero-left h3{
+  font-family:var(--display);font-weight:700;font-size:19px;color:var(--red-deep);
+  line-height:1.2;margin-bottom:8px;
+}
+.hero-left p{font-size:14.5px;color:var(--ink-soft);font-weight:600;line-height:1.55;}
+.hero-left .mini-rule{width:38px;height:4px;border-radius:4px;background:var(--red);margin-bottom:12px;}
+
+/* scalloped "Donate now" sticker */
+.sticker{
+  position:absolute;right:clamp(-6px,1vw,26px);top:-2%;
+  width:clamp(112px,12vw,152px);aspect-ratio:1;z-index:5;
+  transform:rotate(9deg);
+  cursor:pointer;
+  animation:stickerSway 7s ease-in-out infinite alternate;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  filter:drop-shadow(0 10px 22px rgba(142,20,20,.3));
+}
+.sticker:hover{transform:rotate(-6deg) scale(1.1);}
+@keyframes stickerSway{
+  from{rotate:-4deg;}
+  to  {rotate:5deg;}
+}
+.sticker svg{width:100%;height:100%;display:block;}
+
+/* glaze-style tilted capsule chips */
+.hero-chips{
+  position:relative;z-index:4;
+  display:flex;gap:clamp(10px,2vw,22px);flex-wrap:wrap;
+  justify-content:center;
+  margin-top:clamp(36px,5vw,64px);
+}
+.capsule{
+  font-family:var(--display);font-weight:700;font-size:clamp(14px,1.4vw,17px);
+  color:#fff;padding:13px 24px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:9px;letter-spacing:.2px;
+  box-shadow:0 12px 26px rgba(142,20,20,.22);
+  animation:chipBob 5s ease-in-out infinite alternate;
+}
+.capsule svg{width:14px;height:18px;flex:none;}
+.capsule.c1{background:var(--red-deep);transform:rotate(-8deg);animation-delay:.1s;}
+.capsule.c2{background:var(--amber);transform:rotate(5deg);animation-delay:.9s;color:#4A2E05;}
+.capsule.c3{background:#D96A78;transform:rotate(-4deg);animation-delay:1.7s;}
+@keyframes chipBob{
+  from{translate:0 -5px;}
+  to  {translate:0 6px;}
+}
+
+/* ======================= EKG DIVIDER ======================= */
+.ekg-band{
+  padding:clamp(8px,1.5vw,18px) 0 0;
+  overflow:hidden;position:relative;
+}
+.ekg-band svg{display:block;width:100%;height:64px;}
+.ekg-path{
+  stroke:var(--red);stroke-width:2.5;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:1;
+}
+.ekg-band.visible .ekg-path{animation:drawEkg 2.6s ease-out forwards;}
+@keyframes drawEkg{to{stroke-dashoffset:0;}}
+
+/* giant tilted decorative word */
+.giant-word-band{
+  position:relative;height:clamp(90px,14vw,190px);overflow:hidden;pointer-events:none;
+}
+.giant-word{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-42%) rotate(-5deg);
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(110px,19vw,260px);letter-spacing:.02em;line-height:1;
+  color:#F1E1DA;white-space:nowrap;user-select:none;
+}
+
+/* ======================== UI KIT SECTION ======================== */
+.uikit{
+  background:var(--white);
+  border-radius:var(--r-lg) var(--r-lg) 0 0;
+  padding:clamp(48px,6vw,88px) clamp(20px,4.5vw,58px) clamp(60px,7vw,96px);
+  position:relative;
+}
+.kit-head{max-width:1180px;margin:0 auto clamp(34px,4vw,56px);}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--red);background:var(--rose-soft);border:1.5px solid var(--rose);
+  padding:7px 14px;border-radius:999px;margin-bottom:16px;
+}
+.kit-head h2{
+  font-family:var(--display);font-weight:800;font-size:clamp(34px,4.6vw,56px);
+  color:var(--ink);line-height:1.05;letter-spacing:-.01em;
+}
+.kit-head h2 em{font-style:normal;color:var(--red);}
+.kit-head p{margin-top:12px;max-width:560px;color:var(--ink-soft);font-weight:600;font-size:16px;}
+
+.kit-grid{
+  max-width:1180px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(14px,1.8vw,24px);
+}
+.spec{
+  grid-column:span 6;
+  background:#FFFDFB;
+  border:1.5px solid var(--line);
+  border-radius:var(--r-md);
+  padding:clamp(18px,2.4vw,28px);
+  box-shadow:var(--shadow-soft);
+}
+.spec.span4{grid-column:span 4;}
+.spec.span8{grid-column:span 8;}
+.spec.span12{grid-column:span 12;}
+.spec-label{
+  font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gray-label);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.spec-label::after{content:'';flex:1;height:1.5px;background:var(--line);border-radius:2px;}
+
+/* --- buttons specimen --- */
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px;}
+.btn-row:last-child{margin-bottom:0;}
+.btn-sm{padding:8px 17px;font-size:13px;}
+.btn-lg{padding:16px 34px;font-size:17px;}
+.btn-secondary{
+  background:transparent;color:var(--red);border:2.5px solid var(--red);
+}
+.btn-secondary:hover{background:var(--rose-soft);transform:scale(1.05);}
+.btn-ghost{background:transparent;color:var(--red);}
+.btn-ghost:hover{background:var(--rose-soft);transform:scale(1.04);}
+.btn-destructive{background:var(--red-darker);color:#fff;box-shadow:0 8px 18px rgba(110,15,15,.3);}
+.btn-destructive:hover{background:#5C0C0C;transform:scale(1.05);}
+.btn-disabled{background:#EDE5E1;color:#B3A6A2;cursor:not-allowed;box-shadow:none;}
+.btn-disabled:hover{transform:none;}
+.btn-disabled:active{transform:none;}
+
+/* --- blood type tiles --- */
+.type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px;}
+.type-tile{
+  aspect-ratio:1;border-radius:18px;
+  background:var(--charcoal);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:800;font-size:clamp(18px,2vw,24px);
+  position:relative;box-shadow:0 8px 18px rgba(36,26,26,.22);
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+.type-tile:hover{transform:translateY(-4px) scale(1.04);}
+.type-tile .ribbon{
+  position:absolute;top:-9px;left:50%;translate:-50% 0;
+  background:var(--red);color:#fff;font-family:var(--body);font-weight:800;
+  font-size:8.5px;letter-spacing:.12em;padding:3px 9px;border-radius:999px;
+  box-shadow:0 4px 10px rgba(196,30,47,.4);
+}
+.type-tile.outline{
+  background:#fff;color:var(--red);border:2.5px solid var(--rose);
+  box-shadow:none;
+}
+.type-tile.outline:hover{border-color:var(--red);}
+.type-row-mini{display:flex;gap:10px;}
+.type-row-mini .type-tile{width:52px;aspect-ratio:1;font-size:16px;border-radius:14px;flex:none;}
+
+/* --- urgency badges --- */
+.badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  padding:7px 14px;border-radius:999px;
+}
+.badge .b-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+.badge-critical{background:var(--red);color:#fff;animation:critPulse 1.6s ease-in-out infinite;}
+@keyframes critPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(196,30,47,.45);}
+  50%    {box-shadow:0 0 0 8px rgba(196,30,47,0);}
+}
+.badge-urgent{background:#FBEED8;color:#9A6714;border:1.5px solid #EFD3A2;}
+.badge-routine{background:#F1ECEA;color:#7A6B67;border:1.5px solid #E4DBD7;}
+.badge-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+
+/* --- request cards --- */
+.req-card{
+  background:#fff;border:1.5px solid var(--line);border-radius:var(--r-md);
+  padding:18px 20px;display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow-soft);margin-bottom:16px;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.req-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-chunky);}
+.req-card:last-child{margin-bottom:0;}
+.req-tile{
+  width:60px;height:60px;flex:none;border-radius:16px;background:var(--charcoal);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:800;font-size:20px;
+}
+.req-card.critical{border-color:#F3C1C1;background:#FFF7F6;box-shadow:0 10px 30px rgba(196,30,47,.12);}
+.req-card.critical .req-tile{background:var(--red);}
+.req-body{flex:1;min-width:0;}
+.req-title{font-weight:800;font-size:16px;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.req-meta{font-size:13.5px;color:var(--ink-soft);font-weight:600;margin-top:3px;}
+.req-cta{flex:none;}
+
+/* --- stat tiles --- */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.stat{
+  background:#FFF9F6;border:1.5px solid var(--line);border-radius:var(--r-md);
+  padding:20px 18px;position:relative;overflow:hidden;
+}
+.stat .num{font-family:var(--display);font-weight:800;font-size:clamp(28px,3vw,38px);line-height:1;color:var(--ink);}
+.stat .lbl{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-label);margin-top:6px;}
+.stat.red{background:var(--red);border-color:var(--red);box-shadow:0 12px 26px rgba(196,30,47,.3);}
+.stat.red .num,.stat.red .lbl{color:#fff;}
+.stat.red .lbl{color:rgba(255,255,255,.85);}
+.stat .spark{position:absolute;right:12px;bottom:12px;opacity:.9;}
+
+/* --- eligibility cards --- */
+.elig{
+  border-radius:var(--r-md);padding:18px 20px;margin-bottom:14px;
+  display:flex;align-items:center;gap:14px;border:1.5px solid;
+}
+.elig:last-child{margin-bottom:0;}
+.elig.ok{background:var(--green-soft);border-color:#C4E6D0;}
+.elig .elig-ic{
+  width:44px;height:44px;border-radius:14px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:800;
+}
+.elig.ok .elig-ic{background:var(--green);color:#fff;}
+.elig .elig-t{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.03em;}
+.elig.ok .elig-t{color:#19713C;}
+.elig .elig-s{font-size:13px;font-weight:600;color:var(--ink-soft);}
+.elig.rest{background:#FFF9F3;border-color:#F1DFC6;}
+.elig.rest .elig-ic{background:var(--amber);color:#fff;}
+.elig.rest .elig-t{color:#96650F;}
+.rest-track{height:8px;border-radius:8px;background:#F0E4D2;margin-top:9px;overflow:hidden;max-width:280px;}
+.rest-fill{height:100%;width:62%;border-radius:8px;background:linear-gradient(90deg,var(--amber),#D98A1E);}
+
+/* --- forms --- */
+.field{margin-bottom:18px;}
+.field:last-child{margin-bottom:0;}
+.field label{
+  display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:8px;
+}
+.input, select.input{
+  width:100%;padding:14px 18px;border-radius:16px;border:2px solid #EBDFD9;
+  background:#fff;font-family:var(--body);font-size:15px;font-weight:600;color:var(--ink);
+  outline:none;transition:border-color .2s ease, box-shadow .2s ease;
+  appearance:none;
+}
+.input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(196,30,47,.12);}
+.input::placeholder{color:#B9ABA7;font-weight:600;}
+.select-wrap{position:relative;}
+.select-wrap::after{
+  content:'';position:absolute;right:18px;top:50%;translate:0 -30%;
+  width:9px;height:9px;border-right:2.5px solid var(--red);border-bottom:2.5px solid var(--red);
+  transform:rotate(45deg);pointer-events:none;
+}
+.input.error{border-color:var(--red);background:#FFF6F6;}
+.err-msg{display:flex;align-items:center;gap:6px;color:var(--red);font-size:13px;font-weight:700;margin-top:7px;}
+/* toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#FFF9F6;border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;}
+.toggle-row .t-lbl{font-weight:800;font-size:15px;}
+.toggle-row .t-sub{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+.switch{position:relative;display:inline-block;width:54px;height:31px;flex:none;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{
+  position:absolute;inset:0;background:#E4D8D3;border-radius:999px;cursor:pointer;
+  transition:background .25s ease;
+}
+.slider::before{
+  content:'';position:absolute;width:23px;height:23px;border-radius:50%;
+  background:#fff;left:4px;top:4px;box-shadow:0 2px 6px rgba(0,0,0,.2);
+  transition:translate .25s cubic-bezier(.34,1.56,.64,1);
+}
+.switch input:checked + .slider{background:var(--red);}
+.switch input:checked + .slider::before{translate:23px 0;}
+.switch input:focus-visible + .slider{box-shadow:0 0 0 4px rgba(196,30,47,.2);}
+
+/* --- toast --- */
+.toast{
+  background:#fff;border-radius:18px;padding:16px 18px;
+  border:1.5px solid var(--line);border-left:6px solid var(--red);
+  box-shadow:var(--shadow-chunky);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.toast .t-emoji{font-size:24px;flex:none;}
+.toast .t-body{flex:1;min-width:180px;}
+.toast .t-title{font-weight:800;font-size:14.5px;}
+.toast .t-sub{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+.toast .t-actions{display:flex;gap:8px;flex:none;}
+
+/* --- empty state --- */
+.empty{
+  text-align:center;padding:26px 16px;
+  border:2px dashed #EBDCD6;border-radius:var(--r-md);background:#FFFCFA;
+}
+.empty svg{width:64px;height:78px;margin:0 auto 8px;display:block;}
+.empty .e-title{font-family:var(--display);font-weight:700;font-size:19px;color:var(--ink);}
+.empty .e-sub{font-size:13.5px;color:var(--ink-soft);font-weight:600;max-width:280px;margin:4px auto 14px;}
+
+/* --- nav + footer specs --- */
+.navspec{
+  border:1.5px solid var(--line);border-radius:18px;background:#fff;
+  padding:14px 20px;display:flex;align-items:center;gap:18px;box-shadow:var(--shadow-soft);
+}
+.navspec .wordmark{font-size:20px;}
+.navspec .links{display:flex;gap:18px;margin-left:auto;font-weight:700;font-size:13.5px;color:var(--ink);}
+.navspec .links span{cursor:pointer;}
+.navspec .links .active{color:var(--red);}
+.footspec{
+  border-radius:18px;background:var(--red-darker);color:#fff;
+  padding:18px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.footspec .wm{font-family:var(--display);font-weight:800;font-size:19px;}
+.footspec .fs-links{display:flex;gap:16px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.75);margin-left:auto;}
+
+/* ====================== SCROLL REVEAL ====================== */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1);}
+.reveal.visible{opacity:1;transform:none;}
+.reveal.d1{transition-delay:.08s;}
+.reveal.d2{transition-delay:.16s;}
+.reveal.d3{transition-delay:.24s;}
+
+/* ========================= FOOTER ========================= */
+.footer{
+  background:var(--red-darker);color:#fff;
+  padding:clamp(38px,5vw,60px) clamp(20px,4.5vw,58px);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.footer .wordmark{color:#fff;font-size:26px;}
+.footer .credit{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.85);text-align:right;line-height:1.6;}
+.footer .credit strong{color:#fff;letter-spacing:.04em;}
+
+/* ======================= RESPONSIVE ======================= */
+@media (max-width:1020px){
+  .spec{grid-column:span 12;}
+  .spec.span4{grid-column:span 6;}
+  .spec.span8{grid-column:span 12;}
+  .hero-left{position:static;max-width:440px;margin:26px auto 0;text-align:center;}
+  .hero-left .mini-rule{margin-left:auto;margin-right:auto;}
+}
+@media (max-width:860px){
+  .droplet-wrap{
+    position:relative;right:auto;top:auto;transform:none;margin:14px auto 0;
+    width:clamp(160px,38vw,220px);
+  }
+  .hero{min-height:0;}
+  .sticker{top:auto;bottom:auto;right:4px;top:2px;}
+}
+@media (max-width:720px){
+  .nav-links{display:none;}
+  .spec.span4{grid-column:span 12;}
+  .stats-row{grid-template-columns:1fr;}
+  .req-card{flex-wrap:wrap;}
+  .req-cta{width:100%;}
+  .req-cta .btn{width:100%;}
+  .type-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;}
+  .footer{justify-content:center;text-align:center;}
+  .footer .credit{text-align:center;}
+  .sticker{width:96px;}
+}
+@media (max-width:420px){
+  .hero-display{font-size:15vw;}
+  .type-row-mini{flex-wrap:wrap;}
+}
+
+/* ================= REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+  .reveal{opacity:1;transform:none;}
+  .ekg-path{stroke-dashoffset:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ SVG DEFS (reusable droplet) ═══════════════════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="dropGrad" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#EA4B5B"/>
+      <stop offset=".5" stop-color="#C41E2F"/>
+      <stop offset="1" stop-color="#8E1414"/>
+    </linearGradient>
+    <radialGradient id="dropShade" cx="50%" cy="62%" r="62%">
+      <stop offset="0" stop-color="rgba(0,0,0,0)"/>
+      <stop offset=".78" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="1" stop-color="rgba(70,0,0,.4)"/>
+    </radialGradient>
+    <!-- shared teardrop geometry, viewBox 0 0 200 240 -->
+    <path id="teardrop" d="M100 6 C114 44 178 106 178 158 A78 78 0 1 1 22 158 C22 106 86 44 100 6 Z"/>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- ═══════════════ NAV ═══════════════ -->
+  <nav class="nav" aria-label="Primary">
+    <a class="wordmark" href="#">
+      <svg class="dot-ic" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg>
+      lifelink
+    </a>
+    <div class="nav-links">
+      <a href="#">About</a>
+      <a href="#">How it works</a>
+      <a href="#">Hospitals</a>
+      <a href="#">Contact</a>
+    </div>
+    <a href="#" class="btn btn-primary btn-md">Join now</a>
+  </nav>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <header class="hero">
+    <div class="hero-dots" aria-hidden="true"></div>
+
+    <!-- wavy line flowing behind the composition -->
+    <svg class="hero-wave" viewBox="0 0 1440 320" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 210 C 180 90, 340 300, 560 190 S 900 60, 1120 200 S 1380 290, 1480 150"
+            stroke="#C41E2F" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 9" opacity=".55"/>
+      <path d="M-20 240 C 200 140, 380 320, 620 220 S 980 100, 1220 230 S 1420 300, 1480 200"
+            stroke="#E8A33D" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+    </svg>
+
+    <div class="hero-stage">
+
+      <!-- scalloped sticker -->
+      <div class="sticker" role="button" tabindex="0" aria-label="Donate now">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <path id="scallop" fill="#C41E2F" d=""/>
+          <text x="80" y="72" text-anchor="middle" fill="#fff"
+                font-family="'Baloo 2', ui-rounded, system-ui" font-weight="800" font-size="24">Donate</text>
+          <text x="80" y="98" text-anchor="middle" fill="#fff"
+                font-family="'Baloo 2', ui-rounded, system-ui" font-weight="800" font-size="24">now</text>
+          <path d="M80 106 C82.4 112 88 117 88 121 A8 8 0 1 1 72 121 C72 117 77.6 112 80 106 Z"
+                fill="#fff" transform="translate(0,4)"/>
+        </svg>
+      </div>
+
+      <!-- floating bits -->
+      <div class="floaty float-anim" style="--rot:-10deg; left:6%;  top:6%;  animation-duration:7s;">
+        <svg class="mini-drop" viewBox="0 0 200 240"><use href="#teardrop" fill="url(#dropGrad)"/><ellipse cx="66" cy="120" rx="13" ry="26" fill="#fff" opacity=".8" transform="rotate(-20 66 120)"/></svg>
+      </div>
+      <div class="floaty float-anim" style="--rot:8deg;  left:15%; top:58%; animation-duration:5.2s; animation-delay:.6s;">
+        <div class="cell"></div>
+      </div>
+      <div class="floaty float-anim" style="--rot:0deg;  left:26%; top:14%; animation-duration:6.4s; animation-delay:1.2s;">
+        <div class="plus-x"></div>
+      </div>
+      <div class="floaty float-anim" style="--rot:14deg; right:30%; top:8%;  animation-duration:8s; animation-delay:.3s;">
+        <svg class="mini-drop" style="width:22px;height:28px" viewBox="0 0 200 240"><use href="#teardrop" fill="url(#dropGrad)"/></svg>
+      </div>
+      <div class="floaty float-anim" style="--rot:-6deg; right:12%; top:72%; animation-duration:5.8s; animation-delay:1.8s;">
+        <div class="plus-x rose"></div>
+      </div>
+      <div class="floaty float-anim" style="--rot:4deg;  left:44%;  top:78%; animation-duration:6.8s; animation-delay:.9s;">
+        <div class="cell" style="width:22px;height:22px;"></div>
+      </div>
+      <div class="floaty float-anim" style="--rot:-12deg; right:4%; top:34%; animation-duration:7.4s; animation-delay:2.2s;">
+        <div class="cell" style="width:18px;height:18px;opacity:.8;"></div>
+      </div>
+
+      <!-- headline -->
+      <h1 class="hero-display">
+        Every <span class="accent">Drop</span>
+        <span class="l2">Saves <span class="amber">a</span> Life</span>
+      </h1>
+
+      <!-- big glossy droplet overlapping the text -->
+      <div class="droplet-wrap" aria-hidden="true">
+        <span class="pulse-ring"></span>
+        <span class="pulse-ring r2"></span>
+        <div class="droplet-bob">
+          <svg viewBox="0 0 200 240" style="display:block;width:100%;height:auto;">
+            <use href="#teardrop" fill="url(#dropGrad)"/>
+            <use href="#teardrop" fill="url(#dropShade)"/>
+            <!-- specular highlights -->
+            <ellipse cx="64" cy="112" rx="17" ry="40" fill="#fff" opacity=".85" transform="rotate(-18 64 112)"/>
+            <circle cx="76" cy="66" r="8" fill="#fff" opacity=".7"/>
+            <!-- soft reflected light along lower-right rim -->
+            <path d="M150 190 A66 66 0 0 1 96 226" stroke="#F3A0A0" stroke-width="7"
+                  stroke-linecap="round" fill="none" opacity=".5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- left mini copy block -->
+      <div class="hero-left">
+        <div class="mini-rule"></div>
+        <h3>Type-matched. Region-aware.</h3>
+        <p>Verified hospitals post requests. Compatible donors nearby get notified in seconds.</p>
+      </div>
+
+      <!-- glaze-style tilted capsules -->
+      <div class="hero-chips">
+        <span class="capsule c1"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="#fff"/></svg>Verified hospitals</span>
+        <span class="capsule c2"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="#4A2E05"/></svg>8 blood types matched</span>
+        <span class="capsule c3"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="#fff"/></svg>90-day rest tracking</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ EKG DIVIDER ═══════════════ -->
+  <div class="ekg-band" aria-hidden="true">
+    <svg viewBox="0 0 1440 64" preserveAspectRatio="none">
+      <path class="ekg-path" pathLength="1"
+        d="M0 32 H430 L470 32 L492 10 L516 54 L536 4 L556 58 L578 20 L596 32 H700 L740 32 L762 12 L786 52 L806 8 L826 56 L848 22 L866 32 H1440"/>
+    </svg>
+  </div>
+
+  <!-- ═══════════════ GIANT TILTED WORD ═══════════════ -->
+  <div class="giant-word-band" aria-hidden="true">
+    <div class="giant-word">LIFELINK</div>
+  </div>
+
+  <!-- ═══════════════ UI KIT ═══════════════ -->
+  <section class="uikit">
+    <div class="kit-head reveal">
+      <span class="kicker">Design system · v1.0</span>
+      <h2>UI Kit — <em>components</em></h2>
+      <p>Juicy, chunky, extra-rounded. Every specimen below maps 1:1 to a component in the LifeLink web app — build them exactly as shown.</p>
+    </div>
+
+    <div class="kit-grid">
+
+      <!-- BUTTONS -->
+      <div class="spec reveal">
+        <div class="spec-label">Buttons · variants</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-md">Pledge a donation</button>
+          <button class="btn btn-secondary btn-md">Post a request</button>
+          <button class="btn btn-ghost btn-md">Learn more</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-destructive btn-md">Cancel request</button>
+          <button class="btn btn-disabled btn-md" disabled aria-disabled="true">Not eligible yet</button>
+        </div>
+      </div>
+
+      <!-- BUTTON SIZES -->
+      <div class="spec reveal d1">
+        <div class="spec-label">Buttons · sizes &amp; states</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn btn-primary btn-md">Medium</button>
+          <button class="btn btn-primary btn-lg">Large</button>
+        </div>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn btn-secondary btn-sm">Small</button>
+          <button class="btn btn-secondary btn-md">Medium</button>
+          <button class="btn btn-secondary btn-lg">Large</button>
+        </div>
+        <p style="font-size:12px;color:var(--gray-label);font-weight:700;margin-top:12px;">Hover = springy scale 1.05 · Active = scale .96 · Radius 999px</p>
+      </div>
+
+      <!-- BLOOD TYPE CHIPS -->
+      <div class="spec span8 reveal">
+        <div class="spec-label">Blood-type chips · solid + urgent ribbon + outline</div>
+        <div class="type-grid">
+          <div class="type-tile">A+</div>
+          <div class="type-tile">A−</div>
+          <div class="type-tile">B+</div>
+          <div class="type-tile">B−</div>
+          <div class="type-tile">AB+</div>
+          <div class="type-tile">AB−</div>
+          <div class="type-tile"><span class="ribbon">URGENT</span>O+</div>
+          <div class="type-tile"><span class="ribbon">URGENT</span>O−</div>
+        </div>
+        <div class="type-row-mini">
+          <div class="type-tile outline">A+</div>
+          <div class="type-tile outline">B+</div>
+          <div class="type-tile outline">O+</div>
+          <div class="type-tile outline">O−</div>
+        </div>
+      </div>
+
+      <!-- URGENCY BADGES -->
+      <div class="spec span4 reveal d1">
+        <div class="spec-label">Urgency badges</div>
+        <div class="badge-row" style="flex-direction:column;align-items:flex-start;gap:16px;">
+          <span class="badge badge-critical"><span class="b-dot"></span>Critical</span>
+          <span class="badge badge-urgent"><span class="b-dot"></span>Urgent</span>
+          <span class="badge badge-routine"><span class="b-dot"></span>Routine</span>
+        </div>
+        <p style="font-size:12px;color:var(--gray-label);font-weight:700;margin-top:16px;">CRITICAL pulses at 1.6s — reserved for &lt;24h deadlines.</p>
+      </div>
+
+      <!-- REQUEST CARDS -->
+      <div class="spec span8 reveal">
+        <div class="spec-label">Request card · default + critical</div>
+        <div class="req-card">
+          <div class="req-tile">B+</div>
+          <div class="req-body">
+            <div class="req-title">Korle Bu Teaching Hospital <span class="badge badge-urgent" style="padding:4px 10px;font-size:9.5px;"><span class="b-dot"></span>Urgent</span></div>
+            <div class="req-meta">3 units · Greater Accra · needed by 14 Aug</div>
+          </div>
+          <div class="req-cta"><button class="btn btn-primary btn-sm">Pledge</button></div>
+        </div>
+        <div class="req-card critical">
+          <div class="req-tile">O−</div>
+          <div class="req-body">
+            <div class="req-title">37 Military Hospital <span class="badge badge-critical" style="padding:4px 10px;font-size:9.5px;"><span class="b-dot"></span>Critical</span></div>
+            <div class="req-meta">2 units · Greater Accra · needed by 12 Aug, 18:00</div>
+          </div>
+          <div class="req-cta"><button class="btn btn-primary btn-sm">Pledge</button></div>
+        </div>
+      </div>
+
+      <!-- STAT TILES -->
+      <div class="spec span4 reveal d2">
+        <div class="spec-label">Stat tiles</div>
+        <div class="stats-row" style="grid-template-columns:1fr;">
+          <div class="stat red">
+            <div class="num">148</div>
+            <div class="lbl">Donors</div>
+            <svg class="spark" width="86" height="30" viewBox="0 0 86 30" fill="none" aria-hidden="true">
+              <path d="M2 24 L14 20 L26 22 L38 13 L50 16 L62 8 L74 10 L84 3"
+                    stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="84" cy="3" r="3" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="stat">
+            <div class="num">12</div>
+            <div class="lbl">Open requests</div>
+          </div>
+          <div class="stat">
+            <div class="num">31</div>
+            <div class="lbl">Lives touched</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ELIGIBILITY -->
+      <div class="spec reveal">
+        <div class="spec-label">Eligibility states · 90-day rest rule</div>
+        <div class="elig ok">
+          <div class="elig-ic">✓</div>
+          <div>
+            <div class="elig-t">ELIGIBLE ✓</div>
+            <div class="elig-s">Last donation over 90 days ago — you can pledge today.</div>
+          </div>
+        </div>
+        <div class="elig rest">
+          <div class="elig-ic">⏳</div>
+          <div style="flex:1;">
+            <div class="elig-t">Resting until 02 Nov</div>
+            <div class="elig-s">56 of 90 rest days complete</div>
+            <div class="rest-track"><div class="rest-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM ELEMENTS -->
+      <div class="spec reveal d1">
+        <div class="spec-label">Form elements</div>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input class="input" id="f-name" type="text" placeholder="Ama Owusu">
+        </div>
+        <div class="field">
+          <label for="f-type">Blood type</label>
+          <div class="select-wrap">
+            <select class="input" id="f-type">
+              <option>O−</option><option>O+</option><option>A−</option><option>A+</option>
+              <option>B−</option><option>B+</option><option>AB−</option><option>AB+</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone number</label>
+          <input class="input error" id="f-phone" type="tel" value="024-12" aria-invalid="true" aria-describedby="f-phone-err">
+          <div class="err-msg" id="f-phone-err">⚠ Enter a valid phone number</div>
+        </div>
+        <div class="field">
+          <div class="toggle-row">
+            <div>
+              <div class="t-lbl">Available for donation</div>
+              <div class="t-sub">Matched hospitals can notify you</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked aria-label="Available for donation">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOAST -->
+      <div class="spec span8 reveal">
+        <div class="spec-label">Notification / toast</div>
+        <div class="toast" role="status">
+          <span class="t-emoji">🩸</span>
+          <div class="t-body">
+            <div class="t-title">New request matches you — O− needed at Korle Bu</div>
+            <div class="t-sub">2 units · 4.2 km away · needed by tomorrow 18:00</div>
+          </div>
+          <div class="t-actions">
+            <button class="btn btn-primary btn-sm">Pledge</button>
+            <button class="btn btn-ghost btn-sm">Decline</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="spec span4 reveal d2">
+        <div class="spec-label">Empty state</div>
+        <div class="empty">
+          <svg viewBox="0 0 200 240" aria-hidden="true">
+            <use href="#teardrop" fill="url(#dropGrad)"/>
+            <ellipse cx="64" cy="112" rx="14" ry="32" fill="#fff" opacity=".8" transform="rotate(-18 64 112)"/>
+            <!-- friendly face -->
+            <circle cx="78" cy="152" r="7" fill="#3A0808"/>
+            <circle cx="122" cy="152" r="7" fill="#3A0808"/>
+            <circle cx="80.5" cy="149.5" r="2.4" fill="#fff"/>
+            <circle cx="124.5" cy="149.5" r="2.4" fill="#fff"/>
+            <path d="M84 172 Q100 186 116 172" stroke="#3A0808" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <ellipse cx="62" cy="168" rx="8" ry="5" fill="#F3A0A0" opacity=".7"/>
+            <ellipse cx="138" cy="168" rx="8" ry="5" fill="#F3A0A0" opacity=".7"/>
+          </svg>
+          <div class="e-title">No requests right now</div>
+          <div class="e-sub">Great news — no one nearby needs your type today. We'll ping you the moment that changes.</div>
+          <button class="btn btn-secondary btn-sm">View past pledges</button>
+        </div>
+      </div>
+
+      <!-- NAV BAR SPEC -->
+      <div class="spec span8 reveal">
+        <div class="spec-label">Navigation bar · app shell</div>
+        <div class="navspec">
+          <span class="wordmark" style="cursor:default;">
+            <svg class="dot-ic" style="width:13px;height:16px;" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="url(#dropGrad)"/></svg>
+            lifelink
+          </span>
+          <div class="links">
+            <span class="active">Requests</span><span>Donors</span><span>My pledges</span><span>Profile</span>
+          </div>
+          <button class="btn btn-primary btn-sm">+ New request</button>
+        </div>
+        <p style="font-size:12px;color:var(--gray-label);font-weight:700;margin-top:12px;">Sticky at top · collapses to wordmark + CTA below 720px · active link in primary red.</p>
+      </div>
+
+      <!-- FOOTER SPEC -->
+      <div class="spec span4 reveal d1">
+        <div class="spec-label">Footer band</div>
+        <div class="footspec">
+          <span class="wm">lifelink</span>
+          <div class="fs-links"><span>Privacy</span><span>Terms</span></div>
+        </div>
+        <p style="font-size:12px;color:var(--gray-label);font-weight:700;margin-top:12px;">Deep red #6E0F0F · white wordmark · 75% white utility links.</p>
+      </div>
+
+      <!-- COLOR TOKENS (bonus) -->
+      <div class="spec span12 reveal">
+        <div class="spec-label">Color tokens</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <div style="flex:1;min-width:120px;">
+            <div style="height:64px;border-radius:16px;background:#C41E2F;box-shadow:var(--shadow-soft);"></div>
+            <p style="font-size:11.5px;font-weight:800;margin-top:8px;">Primary red<br><span style="color:var(--gray-label);">#C41E2F</span></p>
+          </div>
+          <div style="flex:1;min-width:120px;">
+            <div style="height:64px;border-radius:16px;background:#8E1414;"></div>
+            <p style="font-size:11.5px;font-weight:800;margin-top:8px;">Deep red<br><span style="color:var(--gray-label);">#8E1414</span></p>
+          </div>
+          <div style="flex:1;min-width:120px;">
+            <div style="height:64px;border-radius:16px;background:#F3D9D9;"></div>
+            <p style="font-size:11.5px;font-weight:800;margin-top:8px;">Rose accent<br><span style="color:var(--gray-label);">#F3D9D9</span></p>
+          </div>
+          <div style="flex:1;min-width:120px;">
+            <div style="height:64px;border-radius:16px;background:#E8A33D;"></div>
+            <p style="font-size:11.5px;font-weight:800;margin-top:8px;">Warm amber<br><span style="color:var(--gray-label);">#E8A33D</span></p>
+          </div>
+          <div style="flex:1;min-width:120px;">
+            <div style="height:64px;border-radius:16px;background:#FAF6F1;border:1.5px solid var(--line);"></div>
+            <p style="font-size:11.5px;font-weight:800;margin-top:8px;">Cream<br><span style="color:var(--gray-label);">#FAF6F1</span></p>
+          </div>
+          <div style="flex:1;min-width:120px;">
+            <div style="height:64px;border-radius:16px;background:#241A1A;"></div>
+            <p style="font-size:11.5px;font-weight:800;margin-top:8px;">Ink<br><span style="color:var(--gray-label);">#241A1A</span></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="footer">
+    <a class="wordmark" href="#">
+      <svg class="dot-ic" viewBox="0 0 200 240" aria-hidden="true"><use href="#teardrop" fill="#fff"/></svg>
+      lifelink
+    </a>
+    <div class="credit">
+      Designed for the 48-hour Advanced SE project<br>
+      <strong>ISICHEI PHELIM CHIJIOKE (22424142)</strong>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* ---------- scalloped sticker path (flower-edge circle) ---------- */
+(function(){
+  var cx=80, cy=80, r=66, bumps=12, depth=10, step=Math.PI*2/bumps, d='';
+  for(var i=0;i<bumps;i++){
+    var a1=i*step-Math.PI/2, a2=(i+0.5)*step-Math.PI/2, a3=(i+1)*step-Math.PI/2;
+    var x1=cx+Math.cos(a1)*r,        y1=cy+Math.sin(a1)*r;
+    var xm=cx+Math.cos(a2)*(r+depth), ym=cy+Math.sin(a2)*(r+depth);
+    var x3=cx+Math.cos(a3)*r,        y3=cy+Math.sin(a3)*r;
+    if(i===0) d='M '+x1.toFixed(1)+' '+y1.toFixed(1);
+    d+=' Q '+xm.toFixed(1)+' '+ym.toFixed(1)+' '+x3.toFixed(1)+' '+y3.toFixed(1);
+  }
+  document.getElementById('scallop').setAttribute('d', d+' Z');
+})();
+
+/* ---------- scroll-reveal + EKG draw trigger ---------- */
+(function(){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  },{threshold:.18, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal, .ekg-band').forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
