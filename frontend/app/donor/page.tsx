@@ -83,11 +83,32 @@ export default function DonorDashboard() {
               <div className="bt-tile">{me.bloodType}</div>
               <div>
                 {el.eligible ? (
-                  <span className="badge badge-green">Eligible ✓</span>
-                ) : el.reason === 'RESTING' ? (
-                  <span className="badge badge-rose">
-                    Resting until {new Date(el.restingUntil!).toLocaleDateString()}
+                  <span className="badge badge-green">
+                    <span className="pulse-dot" />
+                    Eligible to donate
                   </span>
+                ) : el.reason === 'RESTING' ? (
+                  <>
+                    <span className="badge badge-rose">
+                      🩸 Resting until {new Date(el.restingUntil!).toLocaleDateString()}
+                    </span>
+                    <div className="rest-bar" style={{ width: 180 }}>
+                      <span
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            Math.max(
+                              0,
+                              100 -
+                                ((new Date(el.restingUntil!).getTime() - Date.now()) /
+                                  (90 * 86400000)) *
+                                  100,
+                            ),
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </>
                 ) : (
                   <span className="badge badge-routine">Unavailable</span>
                 )}

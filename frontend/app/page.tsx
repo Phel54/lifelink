@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Ekg from '@/components/Ekg';
 import Nav from '@/components/Nav';
 
 export default function Landing() {
@@ -33,6 +34,8 @@ export default function Landing() {
           <span className="capsule c3">⏳ 90-day rest tracking</span>
         </div>
       </section>
+
+      <Ekg />
 
       <section id="how" className="container" style={{ paddingBottom: 40 }}>
         <p className="section-label" style={{ textAlign: 'center' }}>

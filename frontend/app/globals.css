@@ -343,3 +343,73 @@ h2.display { font-size: clamp(28px, 4vw, 44px); }
   .nav-links a:not(.btn) { display: none; }
   .frame { padding: 8px; }
 }
+
+/* ---------- Approved design revisions (mockup v2) ---------- */
+
+/* Red droplet accent on blood-type tiles */
+.bt-tile { position: relative; }
+.bt-tile::after {
+  content: '';
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  width: 8px;
+  height: 10px;
+  background: radial-gradient(circle at 35% 30%, #e05a5a 0%, var(--red) 60%, var(--red-deep) 100%);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+}
+.bt-tile.critical::after { background: #fff; opacity: 0.85; }
+
+/* On-brand positive state (replaces generic green) */
+.badge-green {
+  background: var(--rose-soft);
+  color: var(--red-deep);
+  border: 1.5px solid var(--rose);
+  position: relative;
+}
+
+/* Toggle on-state: brand red (approved) */
+.toggle input:checked + .slider { background: var(--red); }
+
+/* Eligible pulse dot */
+.pulse-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  margin-right: 6px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* Rest-period refill bar */
+.rest-bar {
+  height: 8px;
+  background: #f2e4de;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.rest-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--red));
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+/* Animated EKG lifeline (heart-rate monitor sweep) */
+.ekg-wrap { margin: 8px 0 24px; overflow: hidden; }
+.ekg-wrap svg { width: 100%; height: 56px; display: block; }
+.ekg-base { fill: none; stroke: var(--rose); stroke-width: 2.5; }
+.ekg-pulse {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.085 0.915;
+  animation: ekg-sweep 2.5s linear infinite;
+}
+@keyframes ekg-sweep {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
