@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Nav from '@/components/Nav';
+import BackLink from '@/components/BackLink';
 import { api, ApiError, BLOOD_TYPES, getUser, REGIONS } from '@/lib/api';
 
 export default function HospitalDashboard() {
@@ -73,6 +74,7 @@ export default function HospitalDashboard() {
   return (
     <>
       <Nav />
+      <BackLink fallback="/" />
       <div className="container fade-in" style={{ paddingTop: 8 }}>
         <div className="row-between">
           <h1 className="display" style={{ fontSize: 34 }}>{me?.hospitalName ?? 'Hospital'}</h1>
@@ -137,7 +139,7 @@ export default function HospitalDashboard() {
         )}
 
         <h2 className="display mt-4" style={{ fontSize: 26 }}>Your requests</h2>
-        <div className="mt-2">
+        <div className="mt-2 notif-list">
           {requests.length === 0 && <div className="card"><p className="muted">No requests yet.</p></div>}
           {requests.map((r) => (
             <Link key={r._id} href={`/hospital/requests/${r._id}`} style={{ textDecoration: 'none', color: 'inherit' }}>

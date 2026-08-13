@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Ekg from '@/components/Ekg';
 import Nav from '@/components/Nav';
+import { IconClock, IconDroplet, IconHospital } from '@/components/Icon';
 
 export default function Landing() {
   return (
@@ -8,6 +9,8 @@ export default function Landing() {
       <Nav />
       <section className="hero">
         <div className="droplet-wrap">
+          <span className="pulse-ring" />
+          <span className="pulse-ring" />
           <span className="pulse-ring" />
           <div className="droplet" />
         </div>
@@ -18,7 +21,7 @@ export default function Landing() {
         </h1>
         <p className="sub">
           Verified hospitals post blood requests. Compatible, eligible donors nearby get
-          notified in seconds — not hours of phone calls.
+          notified in seconds, not hours of phone calls.
         </p>
         <div className="row" style={{ justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
           <Link href="/register/donor" className="btn btn-primary">
@@ -29,9 +32,18 @@ export default function Landing() {
           </Link>
         </div>
         <div className="capsules">
-          <span className="capsule c1">🏥 Verified hospitals</span>
-          <span className="capsule c2">🩸 8 blood types matched</span>
-          <span className="capsule c3">⏳ 90-day rest tracking</span>
+          <span className="capsule c1">
+            <IconHospital size={17} />
+            Verified hospitals
+          </span>
+          <span className="capsule c2">
+            <IconDroplet size={17} />
+            8 blood types matched
+          </span>
+          <span className="capsule c3">
+            <IconClock size={17} />
+            90-day rest tracking
+          </span>
         </div>
       </section>
 
@@ -49,7 +61,7 @@ export default function Landing() {
             <div className="bt-tile">1</div>
             <h3 className="mt-2" style={{ fontFamily: 'var(--font-display)' }}>Donors register</h3>
             <p className="muted mt-1">
-              Blood type, region and availability — a two-minute sign-up puts you on the registry.
+              Blood type, region and availability. A two-minute sign-up puts you on the registry.
             </p>
           </div>
           <div className="card">

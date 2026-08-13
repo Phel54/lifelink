@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Nav from '@/components/Nav';
+import BackLink from '@/components/BackLink';
+import { IconPhone } from '@/components/Icon';
 import { api, ApiError, getUser } from '@/lib/api';
 
 export default function RequestDetailPage() {
@@ -58,6 +60,7 @@ export default function RequestDetailPage() {
   return (
     <>
       <Nav />
+      <BackLink href="/hospital" label="Back to requests" />
       <div className="container fade-in" style={{ paddingTop: 8 }}>
         <Link href="/hospital" style={{ color: 'var(--red)', fontWeight: 800, textDecoration: 'none' }}>‹ All requests</Link>
 
@@ -90,7 +93,7 @@ export default function RequestDetailPage() {
         {msg && <div className={`alert ${msg.kind === 'ok' ? 'alert-ok' : 'alert-error'} mt-2`}>{msg.text}</div>}
 
         <h2 className="display mt-3" style={{ fontSize: 24 }}>Pledged donors ({req.pledges.length})</h2>
-        <div className="mt-2">
+        <div className="mt-2 notif-list">
           {req.pledges.length === 0 && (
             <div className="card"><p className="muted">No pledges yet. Matched donors have been notified and can pledge from their dashboard.</p></div>
           )}
@@ -108,7 +111,8 @@ export default function RequestDetailPage() {
               <div style={{ flex: 1 }}>
                 <strong>{p.donor.name}</strong> {p.donated && <span className="badge badge-green">Donated ✓</span>}
                 <p className="muted" style={{ fontSize: 14 }}>
-                  📞 {p.donor.phone} · {p.donor.region} · pledged {new Date(p.pledgedAt).toLocaleString()}
+                  <IconPhone size={13} />{' '}
+                  {p.donor.phone} · {p.donor.region} · pledged {new Date(p.pledgedAt).toLocaleString()}
                 </p>
               </div>
             </div>

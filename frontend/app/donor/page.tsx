@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Nav from '@/components/Nav';
+import BackLink from '@/components/BackLink';
+import DonorCard from '@/components/DonorCard';
+import { IconClock } from '@/components/Icon';
 import { api, ApiError, getUser } from '@/lib/api';
 
 interface Eligibility {
@@ -65,15 +68,16 @@ export default function DonorDashboard() {
     }
   };
 
-  if (!me) return (<><Nav /><div className="container mt-3 muted">Loading…</div></>);
+  if (!me) return (<><Nav /><BackLink fallback="/" /><div className="container mt-3 muted">Loading…</div></>);
 
   const el: Eligibility = me.eligibility ?? { eligible: false, reason: 'UNKNOWN' };
 
   return (
     <>
       <Nav />
+      <BackLink fallback="/" />
       <div className="container fade-in" style={{ paddingTop: 8 }}>
-        <h1 className="display" style={{ fontSize: 36 }}>Hi {me.name.split(' ')[0]} 👋</h1>
+        <h1 className="display" style={{ fontSize: 36 }}>Hi {me.name.split(' ')[0]}</h1>
 
         {msg && <div className={`alert ${msg.kind === 'ok' ? 'alert-ok' : 'alert-error'} mt-2`}>{msg.text}</div>}
 
@@ -90,7 +94,8 @@ export default function DonorDashboard() {
                 ) : el.reason === 'RESTING' ? (
                   <>
                     <span className="badge badge-rose">
-                      🩸 Resting until {new Date(el.restingUntil!).toLocaleDateString()}
+                      <IconClock size={13} />
+                      Resting until {new Date(el.restingUntil!).toLocaleDateString()}
                     </span>
                     <div className="rest-bar" style={{ width: 180 }}>
                       <span
@@ -127,10 +132,27 @@ export default function DonorDashboard() {
           </div>
         </div>
 
+        <h2 className="display mt-4" style={{ fontSize: 26 }}>Your donor card</h2>
+        <p className="muted mt-1" style={{ fontSize: 14 }}>
+          Save it to your phone so your blood type is on hand in an emergency.
+        </p>
+        <div className="mt-2">
+          <DonorCard
+            data={{
+              name: me.name,
+              bloodType: me.bloodType,
+              region: me.region,
+              id: me._id ?? me.id ?? '',
+              status: el.eligible ? 'ELIGIBLE' : el.reason === 'RESTING' ? 'RESTING' : 'UNAVAILABLE',
+              memberSince: me.createdAt ? new Date(me.createdAt).getFullYear().toString() : undefined,
+            }}
+          />
+        </div>
+
         <h2 className="display mt-4" style={{ fontSize: 26 }}>
           Notifications {inbox.length > 0 && <span className="badge badge-critical">{inbox.filter((n) => n.status === 'PENDING').length} new</span>}
         </h2>
-        <div className="mt-2">
+        <div className="mt-2 notif-list">
           {inbox.length === 0 && (
             <div className="card" style={{ textAlign: 'center' }}>
               <div className="droplet-wrap" style={{ transform: 'scale(0.5)', margin: '-20px auto -30px' }}>
@@ -172,7 +194,7 @@ export default function DonorDashboard() {
         </p>
 
         <h2 className="display mt-4" style={{ fontSize: 26 }}>Donation history</h2>
-        <div className="card mt-2">
+        <div className="card mt-2 table-wrap">
           {history.length === 0 ? (
             <p className="muted">No donations recorded yet.</p>
           ) : (

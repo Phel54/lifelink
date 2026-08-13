@@ -1,9 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Nav from '@/components/Nav';
-import { api, ApiError, getUser } from '@/lib/api';
+import BackLink from '@/components/BackLink';
+import { api, ApiError, BLOOD_TYPES, getUser } from '@/lib/api';
+import { IconCheckCircle } from '@/components/Icon';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
@@ -74,6 +77,7 @@ export default function AdminDashboard() {
   return (
     <>
       <Nav />
+      <BackLink fallback="/" />
       <div className="container fade-in" style={{ paddingTop: 8 }}>
         <h1 className="display" style={{ fontSize: 34 }}>Admin dashboard</h1>
         {msg && <div className={`alert ${msg.kind === 'ok' ? 'alert-ok' : 'alert-error'} mt-2`}>{msg.text}</div>}
@@ -103,32 +107,58 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {stats && (
-          <div className="card mt-2">
-            <p className="section-label">Donors by blood type</p>
-            <div className="row mt-1" style={{ flexWrap: 'wrap' }}>
-              {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((t) => (
-                <div key={t} className="row" style={{ gap: 6 }}>
-                  <div className="bt-tile" style={{ width: 40, height: 40, fontSize: 14 }}>{t}</div>
-                  <strong>{stats.donorsByBloodType?.[t] ?? 0}</strong>
-                </div>
-              ))}
+        {stats && (() => {
+          const counts = BLOOD_TYPES.map((t) => stats.donorsByBloodType?.[t] ?? 0);
+          const total = counts.reduce((a: number, b: number) => a + b, 0);
+          const peak = Math.max(1, ...counts);
+          return (
+            <div className="card mt-2">
+              <div className="row-between">
+                <p className="section-label">Donors by blood type</p>
+                <p className="muted" style={{ fontSize: 13, fontWeight: 700 }}>
+                  {total} registered · O− universal donor, AB+ universal recipient
+                </p>
+              </div>
+              <div className="bt-stats">
+                {BLOOD_TYPES.map((t, i) => {
+                  const n = counts[i];
+                  const universal = t === 'O-' || t === 'AB+';
+                  return (
+                    <div
+                      key={t}
+                      className={`bt-stat${universal ? ' is-universal' : ''}${n === 0 ? ' is-empty' : ''}`}
+                      title={`${n} registered ${t} donor${n === 1 ? '' : 's'}`}
+                    >
+                      {universal && <span className="bt-star" aria-hidden>★</span>}
+                      <span className="bt-label">{t}</span>
+                      <div className="bt-count">{n}</div>
+                      <div className="bt-unit">donor{n === 1 ? '' : 's'}</div>
+                      <div className="bt-bar">
+                        <i style={{ width: `${(n / peak) * 100}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         <h2 className="display mt-4" style={{ fontSize: 24 }}>
           Pending hospital verifications {pending.length > 0 && <span className="badge badge-critical">{pending.length}</span>}
         </h2>
-        <div className="mt-2">
-          {pending.length === 0 && <div className="card"><p className="muted">Nothing pending. 🎉</p></div>}
+        <div className="mt-2 notif-list">
+          {pending.length === 0 && <div className="card"><p className="muted row" style={{ gap: 8 }}><IconCheckCircle size={18} />Nothing pending.</p></div>}
           {pending.map((h) => (
             <div className="notif" key={h._id}>
-              <div style={{ flex: 1 }}>
-                <strong>{h.hospitalName}</strong>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Link href={`/admin/hospitals/${h._id}`} className="linkish" style={{ fontWeight: 800 }}>
+                  {h.hospitalName}
+                </Link>
                 <p className="muted" style={{ fontSize: 14 }}>{h.name} · {h.email} · {h.phone} · {h.region}</p>
               </div>
               <div className="row">
+                <Link href={`/admin/hospitals/${h._id}`} className="btn btn-ghost btn-sm">View</Link>
                 <button className="btn btn-primary btn-sm" onClick={() => verify(h._id, 'APPROVE')}>Approve</button>
                 <button className="btn btn-outline btn-sm" onClick={() => verify(h._id, 'REJECT')}>Reject</button>
               </div>
@@ -155,7 +185,15 @@ export default function AdminDashboard() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u._id}>
-                    <td>{u.hospitalName ?? u.name}</td>
+                    <td>
+                      {u.role === 'HOSPITAL' ? (
+                        <Link href={`/admin/hospitals/${u._id}`} className="linkish">
+                          {u.hospitalName ?? u.name}
+                        </Link>
+                      ) : (
+                        u.hospitalName ?? u.name
+                      )}
+                    </td>
                     <td>{u.role}</td>
                     <td>{u.email}</td>
                     <td>{u.region}</td>
@@ -186,7 +224,15 @@ export default function AdminDashboard() {
               <tbody>
                 {requests.map((r) => (
                   <tr key={r._id}>
-                    <td>{r.hospitalId?.hospitalName ?? '—'}</td>
+                    <td>
+                      {r.hospitalId?._id ? (
+                        <Link href={`/admin/hospitals/${r.hospitalId._id}`} className="linkish">
+                          {r.hospitalId.hospitalName}
+                        </Link>
+                      ) : (
+                        r.hospitalId?.hospitalName ?? '–'
+                      )}
+                    </td>
                     <td><strong>{r.bloodTypeNeeded}</strong></td>
                     <td>{r.units}</td>
                     <td><span className={`badge badge-${r.urgency.toLowerCase()}`}>{r.urgency}</span></td>

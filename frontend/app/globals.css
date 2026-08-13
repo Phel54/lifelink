@@ -63,7 +63,10 @@ body {
   text-decoration: none;
   letter-spacing: -0.5px;
 }
+/* No flex `gap` here: it would also separate "life" from "link". */
+.wordmark { display: inline-flex; align-items: center; }
 .wordmark .drop { color: var(--red); }
+.wordmark-drop { color: var(--red); margin-left: 8px; }
 .nav-links { display: flex; gap: 22px; align-items: center; }
 .nav-links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; }
 .nav-links a:hover { color: var(--red); }
@@ -135,7 +138,9 @@ h2.display { font-size: clamp(28px, 4vw, 44px); }
 
 /* ---------- Badges ---------- */
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 11px;
@@ -226,6 +231,9 @@ h2.display { font-size: clamp(28px, 4vw, 44px); }
 
 .capsules { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
 .capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   padding: 12px 22px;
   border-radius: 999px;
   color: var(--white);
@@ -340,7 +348,6 @@ h2.display { font-size: clamp(28px, 4vw, 44px); }
 
 @media (max-width: 640px) {
   .nav { padding: 16px 20px; }
-  .nav-links a:not(.btn) { display: none; }
   .frame { padding: 8px; }
 }
 
@@ -413,3 +420,385 @@ h2.display { font-size: clamp(28px, 4vw, 44px); }
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+/* ================================================================
+   Revision pass: back nav, mobile menu, multi-ripple droplet,
+   blood-type stat block, donor card.
+   ================================================================ */
+
+/* ---------- Droplet: three staggered ripples ---------- */
+.pulse-ring:nth-of-type(2) { animation-delay: 0.6s; }
+.pulse-ring:nth-of-type(3) { animation-delay: 1.2s; }
+
+/* ---------- Back navigation ---------- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--white);
+  border: 2px solid #eadfd8;
+  border-radius: 999px;
+  padding: 7px 16px 7px 12px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.back-link:hover { border-color: var(--red); color: var(--red); transform: translateX(-2px); }
+.back-link:active { transform: translateX(-2px) scale(0.97); }
+.back-link .chev { font-size: 15px; line-height: 1; }
+.page-top { padding: 4px 24px 0; max-width: 1080px; margin: 0 auto; }
+.page-top.narrow { max-width: 520px; }
+
+/* ---------- Mobile nav menu ---------- */
+.nav { position: relative; }
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  border: 2px solid #eadfd8;
+  background: var(--white);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 18px; height: 2.5px;
+  background: var(--ink);
+  border-radius: 2px;
+  position: relative;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle span::before,
+.nav-toggle span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 18px; height: 2.5px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease;
+}
+.nav-toggle span::before { top: -6px; }
+.nav-toggle span::after { top: 6px; }
+.nav-toggle[aria-expanded='true'] span { background: transparent; }
+.nav-toggle[aria-expanded='true'] span::before { transform: translateY(6px) rotate(45deg); }
+.nav-toggle[aria-expanded='true'] span::after { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 720px) {
+  .nav-toggle { display: inline-flex; }
+  .nav-links {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 16px;
+    left: 16px;
+    z-index: 40;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 40px rgba(142, 20, 20, 0.18);
+    border: 1.5px solid #f0e3dc;
+    padding: 10px;
+    display: none;
+  }
+  .nav-links.open { display: flex; animation: fadeUp 0.18s ease both; }
+  .nav-links a,
+  .nav-links > span {
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+  }
+  .nav-links a:not(.btn):hover { background: var(--rose-soft); }
+  .nav-links .btn { width: 100%; margin-top: 2px; }
+  .nav-links > span { border-top: 1px solid #f4eae4; }
+}
+
+/* ---------- Donors by blood type: livelier stat block ---------- */
+.bt-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.bt-stat {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--white) 0%, var(--rose-soft) 100%);
+  border: 1.5px solid #f2e2dc;
+  border-radius: 16px;
+  padding: 12px 12px 14px;
+  text-align: center;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+.bt-stat:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(142, 20, 20, 0.14); }
+.bt-stat .bt-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--charcoal);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+}
+.bt-stat .bt-count {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  color: var(--red-deep);
+  margin-top: 8px;
+}
+.bt-stat .bt-unit {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.bt-stat .bt-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: #f0dfd8;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.bt-stat .bt-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber), var(--red));
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Universal donor / recipient get a brand accent */
+.bt-stat.is-universal { border-color: var(--rose); background: linear-gradient(160deg, #fff 0%, #fbe6e6 100%); }
+.bt-stat.is-universal .bt-label { background: var(--red); }
+.bt-stat.is-empty { opacity: 0.55; }
+.bt-stat.is-empty .bt-count { color: var(--ink-soft); }
+.bt-star {
+  position: absolute;
+  top: 7px; right: 9px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* ---------- Admin: clickable rows ---------- */
+.click-row {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  text-align: left;
+  width: 100%;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+.click-row:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(142, 20, 20, 0.14); }
+.click-row:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.linkish {
+  color: var(--red-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+.linkish:hover { color: var(--red); }
+
+/* ---------- Definition list ---------- */
+.dl { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 10px 18px; }
+.dl dt { font-size: 12px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--ink-soft); }
+.dl dd { font-weight: 700; word-break: break-word; }
+@media (max-width: 560px) { .dl { grid-template-columns: 1fr; gap: 2px 0; } .dl dd { margin-bottom: 10px; } }
+
+/* ---------- Role picker (login) ---------- */
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--rose-soft);
+  border-radius: 14px;
+  padding: 6px;
+  margin-bottom: 18px;
+}
+.role-tab {
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 10px 6px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.role-tab .ico { display: inline-flex; align-items: center; justify-content: center; height: 20px; }
+.role-tab:hover { color: var(--red); }
+.role-tab[aria-pressed='true'] {
+  background: var(--white);
+  color: var(--red-deep);
+  box-shadow: 0 4px 12px rgba(142, 20, 20, 0.14);
+}
+
+/* ---------- Donor card (downloadable) ---------- */
+.donor-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 24px;
+  color: var(--white);
+  background: linear-gradient(145deg, var(--red) 0%, var(--red-deep) 62%, #6d0f0f 100%);
+  box-shadow: 0 16px 36px rgba(142, 20, 20, 0.32);
+  max-width: 420px;
+}
+.donor-card::after {
+  content: '';
+  position: absolute;
+  right: -54px; bottom: -70px;
+  width: 190px; height: 190px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+}
+.donor-card .dc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+.donor-card .dc-brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.donor-card .dc-brand em { font-style: normal; opacity: 0.72; }
+.donor-card .dc-kind {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+.donor-card .dc-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 20px;
+  position: relative;
+  z-index: 1;
+}
+.donor-card .dc-type {
+  width: 92px; height: 92px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--red-deep);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 33px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+.donor-card .dc-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1.1;
+  letter-spacing: -0.4px;
+}
+.donor-card .dc-meta { font-size: 13px; font-weight: 700; opacity: 0.85; margin-top: 5px; }
+.donor-card .dc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 1;
+}
+.donor-card .dc-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  opacity: 0.8;
+}
+.donor-card .dc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+@media (max-width: 460px) {
+  .donor-card { padding: 18px; }
+  .donor-card .dc-type { width: 74px; height: 74px; font-size: 26px; border-radius: 18px; }
+  .donor-card .dc-name { font-size: 21px; }
+}
+
+/* ---------- General mobile polish ---------- */
+@media (max-width: 640px) {
+  .container, .container-narrow { padding: 0 16px; }
+  .page-top { padding-left: 16px; padding-right: 16px; }
+  .hero { padding: 24px 18px 56px; }
+  .card { padding: 18px; }
+  /* Stack the action row / status badge under the content instead of
+     squeezing the text into a sliver. Works whether the trailing element
+     is a .row of buttons, a badge, or a link. */
+  .notif { flex-wrap: wrap; gap: 12px; padding: 16px; align-items: flex-start; }
+  .notif > :last-child:not(:first-child) { flex: 1 0 100%; }
+  .notif > .row:last-child { display: flex; gap: 8px; }
+  .notif > .row:last-child > .btn { flex: 1; }
+  .notif > .bt-tile { width: 48px; height: 48px; font-size: 17px; }
+  .row-between { align-items: flex-start; }
+  .stats-row { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .stat { padding: 14px 16px; }
+  .stat .num { font-size: 27px; }
+  .capsules { gap: 10px; margin-top: 28px; }
+  .capsule { font-size: 12.5px; padding: 10px 16px; }
+  .table { font-size: 13px; }
+  .table th, .table td { padding: 9px 8px; }
+  .bt-stats { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 9px; }
+  .bt-stat { padding: 10px 8px 12px; }
+  .bt-stat .bt-count { font-size: 25px; }
+}
+
+/* Tables never blow out the page width */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ---------- Notification / request lists ----------
+   `.notif + .notif` only works when the rows are direct siblings. Several
+   lists wrap each row in a <Link>, so the siblings are <a> elements and the
+   rows ended up flush against each other. Owning the spacing on the list
+   container instead makes it independent of the wrapper. */
+.notif-list { display: flex; flex-direction: column; gap: 12px; }
+.notif-list > a { text-decoration: none; color: inherit; display: block; }
+.notif-list .notif + .notif { margin-top: 0; }
+.notif-list .card + .card { margin-top: 0; }

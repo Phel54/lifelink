@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Nav from '@/components/Nav';
+import BackLink from '@/components/BackLink';
 import { api, ApiError, REGIONS, setSession } from '@/lib/api';
 
 export default function RegisterHospitalPage() {
@@ -41,6 +42,7 @@ export default function RegisterHospitalPage() {
   return (
     <>
       <Nav />
+      <BackLink href="/" label="Home" narrow />
       <div className="container-narrow fade-in" style={{ paddingTop: 24 }}>
         <h1 className="display" style={{ fontSize: 40 }}>Register your hospital</h1>
         <p className="muted mt-1 mb-2">

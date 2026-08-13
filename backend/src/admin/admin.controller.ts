@@ -27,6 +27,11 @@ export class AdminController {
     return this.admin.hospitals(status);
   }
 
+  @Get('hospitals/:id')
+  hospitalDetail(@Param('id') id: string) {
+    return this.admin.hospitalDetail(id);
+  }
+
   @Patch('hospitals/:id/verify')
   verify(@Param('id') id: string, @Body() dto: VerifyHospitalDto) {
     return this.admin.verifyHospital(id, dto.action);

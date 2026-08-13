@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { isValidObjectId, Model } from 'mongoose';
 import { NotificationStatus, RequestStatus, Role, VerificationStatus } from '../common/enums';
 import { Notification, NotificationDocument } from '../notifications/notification.schema';
 import { Donation, DonationDocument } from '../requests/donation.schema';
@@ -26,6 +26,49 @@ export class AdminService {
       filter.verification = status;
     }
     return this.userModel.find(filter).select('-passwordHash').sort({ createdAt: -1 }).lean();
+  }
+
+  /**
+   * UC11 / FR-X1 — full profile for one hospital: its details, every request it
+   * has posted, and the pledge/donation activity those requests generated.
+   * Backs the admin "view hospital" screen.
+   */
+  async hospitalDetail(id: string) {
+    if (!isValidObjectId(id)) throw new NotFoundException('Hospital not found');
+
+    const hospital = await this.userModel
+      .findOne({ _id: id, role: Role.HOSPITAL })
+      .select('-passwordHash')
+      .lean();
+    if (!hospital) throw new NotFoundException('Hospital not found');
+
+    const requests = await this.requestModel
+      .find({ hospitalId: hospital._id })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    const requestIds = requests.map((r) => r._id);
+    const [pledges, donations] = await Promise.all([
+      this.notifModel.countDocuments({
+        requestId: { $in: requestIds },
+        status: NotificationStatus.PLEDGED,
+      }),
+      this.donationModel.countDocuments({ requestId: { $in: requestIds } }),
+    ]);
+
+    const now = new Date();
+    const openRequests = requests.filter(
+      (r) =>
+        [RequestStatus.OPEN, RequestStatus.PARTIALLY_PLEDGED].includes(r.status) &&
+        new Date(r.neededBy) >= now,
+    ).length;
+
+    return {
+      hospital,
+      requests,
+      stats: { totalRequests: requests.length, openRequests, pledges, donations },
+    };
   }
 
   async verifyHospital(id: string, action: 'APPROVE' | 'REJECT') {

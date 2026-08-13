@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Nav from '@/components/Nav';
+import BackLink from '@/components/BackLink';
 import { api, ApiError, BLOOD_TYPES, REGIONS, setSession } from '@/lib/api';
 
 export default function RegisterDonorPage() {
@@ -44,9 +45,10 @@ export default function RegisterDonorPage() {
   return (
     <>
       <Nav />
+      <BackLink href="/" label="Home" narrow />
       <div className="container-narrow fade-in" style={{ paddingTop: 24 }}>
         <h1 className="display" style={{ fontSize: 40 }}>Become a donor</h1>
-        <p className="muted mt-1 mb-2">Two minutes now — a life saved later. 🩸</p>
+        <p className="muted mt-1 mb-2">Two minutes now, a life saved later.</p>
         <div className="card">
           {errors.length > 0 && <div className="alert alert-error">{errors.join(' · ')}</div>}
           <form onSubmit={submit}>
