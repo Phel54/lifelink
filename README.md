@@ -1,6 +1,6 @@
 # LifeLink — Blood Donor Registry & Emergency Matching System 🩸
 
-**Author:** ISICHEI PHELIM CHIJIOKE (22424142) · 48-Hour Advanced Software Engineering Individual Project (developed with AI assistance, per the assignment brief)
+**Author:** ISICHEI PHELIM CHIJIOKE (22424142) · 48-Hour Advanced Software Engineering Individual Project
 
 > Hospitals scramble to find compatible donors in emergencies. LifeLink maintains a registry of
 > voluntary donors (blood type, region, eligibility) and lets verified hospitals post blood
