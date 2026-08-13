@@ -56,12 +56,10 @@ npm run test:e2e  # integration/system tests: full value loop over HTTP + in-mem
 
 ## Seeded test accounts
 
-| Role | E-mail | Password | Notes |
-|---|---|---|---|
-| Admin | admin@lifelink.app | *(set via env / see submission doc)* | verification, user mgmt, stats |
-| Hospital (verified) | hospital@lifelink.app | Hospital!Test26 | can post requests |
-| Hospital (pending) | pending.hospital@lifelink.app | Hospital!Test26 | demonstrates verification flow |
-| Donor | donor@lifelink.app | Donor!Test26 | O− donor, Greater Accra |
+The seed script creates one account per role for evaluation: an **admin**, a **verified
+hospital**, a **pending hospital** (demonstrates the verification workflow) and a **donor**
+(O−, Greater Accra). Credentials are intentionally **not published** in this repository —
+they are provided to the assessor in the submission's `Deployment_and_Source_Links.txt`.
 
 ## Environment variables
 

@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { NotificationStatus, RequestStatus } from '../common/enums';
+import { NotificationStatus, RequestStatus, Role } from '../common/enums';
 import { MatchingService } from '../matching/matching.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { User, UserDocument } from '../users/user.schema';
@@ -16,6 +16,10 @@ export class RequestsService {
     @InjectModel(BloodRequest.name) private requestModel: Model<BloodRequestDocument>,
     @InjectModel(Donation.name) private donationModel: Model<DonationDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    // Donor-only fields (lastDonationDate) live on the DONOR discriminator, so the
+    // rest-period update must go through that model — a $set through the base User
+    // model is silently dropped by Mongoose strict mode.
+    @InjectModel(Role.DONOR) private donorModel: Model<UserDocument>,
     private matching: MatchingService,
     private notifications: NotificationsService,
   ) {}
@@ -128,7 +132,7 @@ export class RequestsService {
       })),
     );
     // FR-R5 — start the 90-day rest period for each donor who gave blood.
-    await this.userModel.updateMany(
+    await this.donorModel.updateMany(
       { _id: { $in: dto.donatedDonorIds.map((d) => new Types.ObjectId(d)) } },
       { $set: { lastDonationDate: donatedOn } },
     );

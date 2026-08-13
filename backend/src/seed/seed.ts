@@ -11,6 +11,28 @@ import * as bcrypt from 'bcryptjs';
 
 const MONGO_URI = process.env.MONGO_URI ?? 'mongodb://localhost:27017/lifelink';
 
+/**
+ * Credentials come from the environment only — never hardcoded in this public
+ * repository. SEED_TEST_PASSWORD is shared by the assessor-facing test accounts
+ * (hospital, pending hospital, donor) and supplied via Deployment_and_Source_Links.txt.
+ * Demo donors get a random throwaway password: they exist as matching targets and
+ * are never logged into.
+ */
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    console.error(
+      'SEED_ADMIN_PASSWORD, SEED_HOSPITAL_PASSWORD and SEED_DONOR_PASSWORD must be set in the environment.',
+    );
+    process.exit(1);
+  }
+  return value;
+}
+const ADMIN_PASSWORD = requiredEnv('SEED_ADMIN_PASSWORD');
+const HOSPITAL_PASSWORD = requiredEnv('SEED_HOSPITAL_PASSWORD');
+const DONOR_PASSWORD = requiredEnv('SEED_DONOR_PASSWORD');
+const THROWAWAY = () => require('crypto').randomBytes(18).toString('base64');
+
 const userSchema = new mongoose.Schema({}, { strict: false, timestamps: true, collection: 'users' });
 const User = mongoose.model('SeedUser', userSchema);
 
@@ -34,7 +56,7 @@ async function main() {
     role: 'ADMIN',
     name: 'System Administrator',
     email: process.env.SEED_ADMIN_EMAIL ?? 'admin@lifelink.app',
-    password: process.env.SEED_ADMIN_PASSWORD ?? 'Admin!Lifelink26',
+    password: ADMIN_PASSWORD,
     phone: '+233200000000',
     region: 'Greater Accra',
   });
@@ -45,7 +67,7 @@ async function main() {
     name: 'Test Coordinator',
     hospitalName: 'Korle Bu Teaching Hospital (Test)',
     email: 'hospital@lifelink.app',
-    password: 'Hospital!Test26',
+    password: HOSPITAL_PASSWORD,
     phone: '+233200000001',
     region: 'Greater Accra',
     verification: 'APPROVED',
@@ -57,7 +79,7 @@ async function main() {
     name: 'Pending Coordinator',
     hospitalName: "St. Mary's Clinic (Pending Demo)",
     email: 'pending.hospital@lifelink.app',
-    password: 'Hospital!Test26',
+    password: HOSPITAL_PASSWORD,
     phone: '+233200000002',
     region: 'Greater Accra',
     verification: 'PENDING',
@@ -68,7 +90,7 @@ async function main() {
     role: 'DONOR',
     name: 'Test Donor',
     email: 'donor@lifelink.app',
-    password: 'Donor!Test26',
+    password: DONOR_PASSWORD,
     phone: '+233200000003',
     region: 'Greater Accra',
     bloodType: 'O-',
@@ -91,7 +113,7 @@ async function main() {
       role: 'DONOR',
       name,
       email,
-      password: 'Donor!Demo26',
+      password: THROWAWAY(),
       phone: '+2332000000' + Math.floor(10 + Math.random() * 89),
       region: 'Greater Accra',
       bloodType,
